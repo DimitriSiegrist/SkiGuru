@@ -1,9 +1,20 @@
 [theme]
 base = "light"
-primaryColor = "#111111"
+primaryColor = "#0B3D6B"              # dark blue (was #111111): selected rows, ticks, tabs, buttons, sliders
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F7F7F7"
-textColor = "#111111"
+secondaryBackgroundColor = "#F0F6FB"  # light blue (was #F7F7F7): hover and selection backgrounds, input fields
+textColor = "#16324F"                 # dark navy (was #111111)
+linkColor = "#0B3D6B"
+# two fonts for the whole app: Instrument Serif for headings, Mulish for everything else (also tables and charts)
+font = "Mulish:https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700&display=swap"
+headingFont = "Instrument Serif:https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap"
+headingFontWeights = 400              # Instrument Serif has only one weight
+chartCategoricalColors = ["#2B86C5", "#0B3D6B", "#9CCBEC", "#5FA4D6", "#B5C3CF"]
+
+[theme.sidebar]
+backgroundColor = "#F0F6FB"           # light-blue sidebar on all pages
+secondaryBackgroundColor = "#FFFFFF"  # white input fields on it
+headingFontWeights = 400
 
 [client]
 toolbarMode = "minimal"

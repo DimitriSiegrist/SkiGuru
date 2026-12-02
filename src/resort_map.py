@@ -8,9 +8,11 @@ from src.map import BASEMAPS
 
 WORTH = [31, 95, 147, 235]        # deep ice blue (Dimi's snow scale)
 NOT_WORTH = [181, 181, 181, 235]  # grey
+MIN_ZOOM = 7.5                    # no zooming out further: the swisstopo base map ends outside Switzerland
+                                  # (for a full-width map; a narrow map can go lower, e.g. 6.9)
 
 
-def resort_map(table, selected_id, height=420, key="resort_map"):
+def resort_map(table, selected_id, height=460, key="resort_map", min_zoom=MIN_ZOOM):
     """table: ranking with resort_id, resort, rank, CS, worth, lat, lon.
     Draws the map and returns the resort_id clicked on it, or None."""
     df = table[["resort_id", "resort", "rank", "CS", "worth", "lat", "lon"]].copy()
@@ -36,7 +38,7 @@ def resort_map(table, selected_id, height=420, key="resort_map"):
         pdk.Deck(
             layers=layers,
             map_style=BASEMAPS["Map"],
-            initial_view_state=pdk.ViewState(latitude=46.75, longitude=8.25, zoom=6.9, min_zoom=6.5, max_zoom=12),
+            initial_view_state=pdk.ViewState(latitude=46.8, longitude=8.2, zoom=min_zoom, min_zoom=min_zoom, max_zoom=12),
             tooltip={"text": "{rank}. {resort}\nConsumer surplus: {cs_txt}"},
         ),
         on_select="rerun", selection_mode="single-object", height=height, key=key,
