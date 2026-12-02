@@ -93,10 +93,10 @@ note = "" if live else " Live update unavailable, showing stored data."
 st.caption(f"New snow and snow depth over the past weeks, to judge avalanche risk.{note}")
 
 # --- Controls above the map ---
-top_left, top_right = st.columns([1, 1], gap="large")
+top_left, top_right = st.columns([1, 1], gap="large", vertical_alignment="bottom")
 
 with top_left:
-    basemap = st.radio("Map", list(BASEMAPS), horizontal=True)
+    basemap = st.radio("Map", list(BASEMAPS), horizontal=True, label_visibility="collapsed")
 
 with top_right:
     names = dict(zip(stations["station_code"], stations["name"]))
