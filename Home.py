@@ -19,27 +19,27 @@ HOME_CSS = """
 
 .st-key-home_sub { margin-top: .4rem; }
 .st-key-home_sub p.lede {
-    font-family: 'Instrument Serif', Georgia, serif; font-size: 2rem; line-height: 1.15; color: #111111; margin: 0;
+    font-family: 'Instrument Serif', Georgia, serif; font-size: 2rem; line-height: 1.15; color: #0B3D6B; margin: 0;
 }
-.st-key-home_sub p.note { font-size: .8rem; line-height: 1.5; color: #8c8c8c; margin: 0; text-align: right; white-space: nowrap; }
+.st-key-home_sub p.note { font-size: .8rem; line-height: 1.5; color: #5B7189; margin: 0; text-align: right; white-space: nowrap; }
 
 /* three tools: the name itself is the link, the whole column is clickable */
-.st-key-home_tools { border-top: 1px solid #111111; margin-top: 1.1rem; }
+.st-key-home_tools { border-top: 1px solid #0B3D6B; margin-top: 1.1rem; }
 .st-key-home_tools [data-testid="stHorizontalBlock"] { gap: 0; }
-.st-key-home_tools [data-testid="stColumn"] + [data-testid="stColumn"] { border-left: 1px solid #e3e3e3; padding-left: 1.5rem; }
+.st-key-home_tools [data-testid="stColumn"] + [data-testid="stColumn"] { border-left: 1px solid #DCE8F2; padding-left: 1.5rem; }
 [class*="st-key-tool_"] { position: relative; padding: 1.15rem 1.5rem 1.2rem 0; }
-[class*="st-key-tool_"] p.tag { font-size: .82rem; color: #8c8c8c; margin: 0; }
+[class*="st-key-tool_"] p.tag { font-size: .82rem; color: #5B7189; margin: 0; }
 [class*="st-key-tool_"] [data-testid="stElementContainer"] { position: static; }
 [class*="st-key-tool_"] [data-testid="stPageLink-NavLink"] {
     padding: 0; background: none !important; gap: .6rem; justify-content: flex-start;
 }
 [class*="st-key-tool_"] [data-testid="stPageLink-NavLink"]::before { content: ""; position: absolute; inset: 0; }
 [class*="st-key-tool_"] [data-testid="stPageLink-NavLink"] p {
-    font-family: 'Instrument Serif', Georgia, serif; font-size: 2.2rem; line-height: 1.1; color: #111111;
-    background: linear-gradient(#111111, #111111) left bottom / 0 1px no-repeat; transition: background-size .35s ease;
+    font-family: 'Instrument Serif', Georgia, serif; font-size: 2.2rem; line-height: 1.1; color: #0B3D6B;
+    background: linear-gradient(#0B3D6B, #0B3D6B) left bottom / 0 1px no-repeat; transition: background-size .35s ease;
 }
 [class*="st-key-tool_"] [data-testid="stPageLink-NavLink"]::after {
-    content: "\\2192"; font-size: 1.5rem; color: #111111; transition: transform .35s ease;
+    content: "\\2192"; font-size: 1.5rem; color: #0B3D6B; transition: transform .35s ease;
 }
 [class*="st-key-tool_"]:hover [data-testid="stPageLink-NavLink"] p { background-size: 100% 1px; }
 [class*="st-key-tool_"]:hover [data-testid="stPageLink-NavLink"]::after { transform: translateX(8px); }
@@ -50,7 +50,7 @@ HOME_CSS = """
     .st-key-home_hero { margin-top: -1rem; }
     .st-key-home_sub p.note { text-align: left; }
     .st-key-home_tools [data-testid="stColumn"] + [data-testid="stColumn"] {
-        border-left: 0; padding-left: 0; border-top: 1px solid #e3e3e3;
+        border-left: 0; padding-left: 0; border-top: 1px solid #DCE8F2;
     }
 }
 """

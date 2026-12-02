@@ -169,8 +169,8 @@ with info_col:
             st.markdown(
                 f"<div style='background:{background};color:{text_colour};"
                 "padding:.55rem .8rem;font-size:.95rem;font-weight:600;"
-                f"border:1px solid #111111'>{number} · {label}</div>"
-                f"<div style='font-size:.68rem;color:#808080;margin-top:4px'>"
+                f"border:1px solid #0B3D6B'>{number} · {label}</div>"
+                f"<div style='font-size:.68rem;color:#5B7189;margin-top:4px'>"
                 f"Highest level forecast for this region{place}.</div>",
                 unsafe_allow_html=True,
             )
@@ -317,11 +317,13 @@ else:
     long["Temperature in °C"] = long["Temperature in °C"].astype("float64").round(1)
     long = long.rename(columns={"date": "Date"})
 
+    # one column per series, so each line gets a fixed colour: max red, mean dark blue, min light blue
+    wide = long.pivot(index="Date", columns="Series", values="Temperature in °C").reset_index()
     st.line_chart(
-        long,
+        wide,
         x="Date",
-        y="Temperature in °C",
+        y=["Max", "Mean", "Min"],
         y_label="Temperature in °C",
-        color="Series",
+        color=["#D64545", "#0B3D6B", "#5FA4D6"],
         height=240,
     )

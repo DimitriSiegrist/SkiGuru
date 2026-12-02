@@ -3,26 +3,19 @@ import datetime as dt
 import altair as alt
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.finder import (DEFAULT_IMPORTANCE, DEFAULT_TOTAL, LEVEL_KM, ROOT, benefit, consumer_surplus,
                         load_data, merge_tables, rank_resorts, scaled_attributes,
                         weights_from_importance)
+from src.page3_style import (DEEP, GREY, ICE_AREA, LIGHT, RULE, SKY, TEXT, apply_style,
+                              snowfall_html, snowing_now, verdict_html)
 from src.resort_map import resort_map
 from src.style import setup_page
 
 setup_page("Resort Finder")
 
-# selected resort's name (container key "selected_resort") sticks below the app header while scrolling;
-# Streamlit wraps every container in a wrapper div of the same height, so the sticky rule goes on that wrapper
-st.markdown("""<style>
-[data-testid="stLayoutWrapper"]:has(> .st-key-selected_resort),
-[data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-selected_resort) {
-    position: sticky; top: 0; z-index: 990;   /* top: 0 → no gap above (the app header is transparent) */
-}
-.st-key-selected_resort {
-    background: #ffffff; padding: .8rem 0 .3rem 0; border-bottom: 1px solid #ececec;
-}
-</style>""", unsafe_allow_html=True)
+apply_style()   # page-3 look: blue tones, Mulish, light-blue sidebar, blue sliders, sticky resort name (src/page3_style.py)
 
 
 def fmt_hours(h):
@@ -38,8 +31,10 @@ def reset_inputs():
 
 
 st.title("Resort Finder")
-st.caption("Which ski resort is worth the trip from Zürich HB on your day? Resorts are ranked by your "
-           "consumer surplus (CS): what the day is worth to you minus everything it costs you (day pass, travel, travel time).")
+st.caption("Which ski resort is worth the trip from Zürich HB on your day?",
+           help="Resorts are ranked by your consumer surplus (CS): what the day is worth to you minus everything "
+                "it costs you (day pass, travel, travel time).")
+snow_here = False                # True if it snows now at the selected resort
 
 
 # cached for 6 h: the GitHub Actions update prices (weekly) and snow (twice a week) in data_clean/,
@@ -168,10 +163,10 @@ with tab_rank:
         table["worth"] = table["CS"] >= 0   # CS ≥ 0 → worth the trip compared with staying home
         table["T_txt"] = table["T_h"].map(fmt_hours)   # "3 h 30 min" for the table and the scatter tooltip
 
-        st.caption(f"{table['worth'].sum()} of {len(table)} resorts are worth the trip (consumer surplus ≥ 0). "
-                   "Click a row for details.")
+        st.caption(f"{table['worth'].sum()} of {len(table)} resorts are worth the trip. Click a row for details.",
+                   help="Worth the trip = consumer surplus ≥ 0, i.e. the day is worth more to you than it costs.")
         event = st.dataframe(
-            table[["rank", "resort", "CS", "worth", "B", "P", "K", "T_txt", "vT", "HS_exp", "HN3_exp"]],
+            table[["rank", "resort", "CS", "worth", "P", "T_txt", "HS_exp", "HN3_exp"]],
             hide_index=True,
             on_select="rerun", selection_mode="single-row",
             column_config={
@@ -181,11 +176,8 @@ with tab_rank:
                                                     help="Benefit B − day pass P − travel cost K − time cost v·T. "
                                                          "CS ≥ 0 → worth the trip compared with staying home."),
                 "worth": st.column_config.CheckboxColumn("Worth the trip"),
-                "B": st.column_config.NumberColumn("Benefit B", format="CHF %.0f"),
-                "P": st.column_config.NumberColumn("Day pass P", format="CHF %.2f"),
-                "K": st.column_config.NumberColumn("Travel cost K", format="CHF %.2f"),
+                "P": st.column_config.NumberColumn("Day pass", format="CHF %.0f"),
                 "T_txt": st.column_config.TextColumn("Travel time"),
-                "vT": st.column_config.NumberColumn("Time cost v·T", format="CHF %.0f"),
                 "HS_exp": st.column_config.NumberColumn("Snow depth", format="%.0f cm"),
                 "HN3_exp": st.column_config.NumberColumn("New snow (3 days)", format="%.0f cm"),
             },
@@ -195,7 +187,8 @@ with tab_rank:
         # resorts missing from the table: closed on that day (no price) or above the budget
         closed = cs.loc[cs["P"].isna(), "resort"].sort_values()
         if len(closed) > 0:
-            st.caption(f"Not open on {day.day} {day:%B %Y} ({len(closed)}): {', '.join(closed)}.")
+            with st.expander(f"Not open on {day.day} {day:%B %Y} ({len(closed)})"):
+                st.caption(", ".join(closed))
         over_budget = cs["P"].notna().sum() - len(ranking)
         if over_budget > 0:
             st.caption(f"{over_budget} more open resort(s) above your budget of CHF {budget}.")
@@ -207,18 +200,44 @@ with tab_rank:
         map_hits = st.session_state.get("resort_map", {}).get("selection", {}).get("objects", {}).get("resorts", [])
         map_pick = map_hits[0]["resort_id"] if map_hits else None
         pick = st.session_state.setdefault("finder_pick", {"table": None, "map": None, "id": None})
+        new_click = False
         if map_pick != pick["map"]:          # new click on the map
-            pick["id"] = map_pick
+            pick["id"], new_click = map_pick, map_pick is not None
         elif table_pick != pick["table"]:    # new click in the table
-            pick["id"] = table_pick
+            pick["id"], new_click = table_pick, table_pick is not None
         pick["table"], pick["map"] = table_pick, map_pick
         ids = table["resort_id"].tolist()
         sel = table.iloc[ids.index(pick["id"])] if pick["id"] in ids else table.iloc[0]
 
-        st.markdown("##### Map")
-        st.caption("Blue = worth the trip, grey = not worth it, ring = selected resort. Click a resort to select it.")
+        st.subheader("Map")
+        st.caption("Click a resort to select it.",
+                   help="Blue = worth the trip, grey = not worth it, ring = selected resort.")
         coords = data.drop_duplicates("resort_id")[["resort_id", "lat", "lon"]]
         resort_map(table.merge(coords, on="resort_id", how="left"), sel["resort_id"])
+
+        # price against travel time for all open resorts on that day (task 17.4)
+        sc = table.assign(status=table["worth"].map({True: "worth the trip", False: "not worth it"}))
+        STATUS = alt.Scale(domain=["worth the trip", "not worth it"], range=[SKY, GREY])
+        SHAPES = alt.Scale(domain=["worth the trip", "not worth it"], range=["circle", "triangle-down"])
+        points = alt.Chart(sc).mark_point(filled=True, size=90).encode(
+            x=alt.X("T_h:Q", title="Travel time, round trip (h)"),
+            y=alt.Y("P:Q", title="Day pass (CHF)", scale=alt.Scale(zero=False, padding=12)),
+            color=alt.Color("status:N", title=None, scale=STATUS),
+            shape=alt.Shape("status:N", title=None, scale=SHAPES),
+            tooltip=[alt.Tooltip("resort:N", title="Resort"), alt.Tooltip("rank:Q", title="Rank"),
+                     alt.Tooltip("P:Q", title="Day pass (CHF)", format=".0f"),
+                     alt.Tooltip("T_txt:N", title="Travel time, round trip"),
+                     alt.Tooltip("CS:Q", title="Consumer surplus (CHF)", format=".0f")],
+        )
+        chosen = sc[sc["resort_id"] == sel["resort_id"]]
+        ring = alt.Chart(chosen).mark_point(size=300, color=DEEP, strokeWidth=2).encode(x="T_h:Q", y="P:Q")
+        name = alt.Chart(chosen).mark_text(align="left", dx=12, dy=-10, color=TEXT).encode(
+            x="T_h:Q", y="P:Q", text="resort:N")
+
+        st.subheader("Price and travel time")
+        st.altair_chart((points + ring + name).properties(height=320))
+        st.caption(f"Resorts open on {day.day} {day:%B %Y}.",
+                   help="Hover over a point for details; the circled point is the resort selected in the ranking.")
 
         # share the selected resort's snow station with the snow pages (same key as pages 1 and 2);
         # only when the selected resort changes, so a station picked on a snow page is not overwritten
@@ -228,19 +247,33 @@ with tab_rank:
 
 
         # resort name stays at the top while scrolling through its charts (sticky, CSS at the top of the file)
+        # altitude of the ski area (valley to top station) and live snow at the resort (Open-Meteo, cached 15 min)
+        info = data.loc[data["resort_id"] == sel["resort_id"]].iloc[0]
+        alt_txt = f"{info['base_alt']:,.0f}–{info['top_alt']:,.0f} m".replace(",", "'")
+        st.markdown("<span class='resort-anchor'></span>", unsafe_allow_html=True)   # target of the jump
         with st.container(key="selected_resort"):
-            st.subheader(f"{sel['rank']}. {sel['resort']}")
+            st.markdown(f"### {sel['rank']}. {sel['resort']}<span class='alt-tag'>{alt_txt}</span>", unsafe_allow_html=True)
+        snow_here = snowing_now(info["lat"], info["lon"], (info["base_alt"] + info["top_alt"]) / 2)
+        if snow_here:
+            st.markdown(snowfall_html(sel["resort"]), unsafe_allow_html=True)
+        if new_click:
+            # scroll the page down to the selected resort (small script in an invisible frame; the counter makes
+            # Streamlit run it again on every new click)
+            st.session_state["jumps"] = st.session_state.get("jumps", 0) + 1
+            components.html(f"""<script>/* jump {st.session_state['jumps']} */
+setTimeout(() => {{
+  const a = window.parent.document.querySelector('.resort-anchor');
+  if (a) a.scrollIntoView({{behavior: 'smooth', block: 'start'}});
+}}, 350);
+</script>""", height=0)
         m1, m2, m3, m4, m5 = st.columns(5)
         m1.metric("Benefit B", f"CHF {sel['B']:.0f}")
-        m2.metric("Day pass P", f"CHF {sel['P']:.2f}")
-        m3.metric("Travel cost K", f"CHF {sel['K']:.2f}")
+        m2.metric("Day pass P", f"CHF {sel['P']:.0f}")
+        m3.metric("Travel cost K", f"CHF {sel['K']:.0f}")
         m4.metric(f"Travel time (time cost CHF {sel['vT']:.0f})", fmt_hours(sel["T_h"]))
         m5.metric("Consumer surplus", f"CHF {sel['CS']:.0f}")
 
-        if sel["worth"]:
-            st.success(f"Worth the trip: you gain CHF {sel['CS']:.0f} compared with staying home.")
-        else:
-            st.warning(f"Not worth it: the trip costs you CHF {-sel['CS']:.0f} more than it is worth to you.")
+        st.markdown(verdict_html(sel["CS"]), unsafe_allow_html=True)   # blue if worth the trip, warm red if not
 
 
         # where the day-pass price comes from (task 17.5): fixed tariff or scraped shop price, and how old it is
@@ -272,13 +305,13 @@ with tab_rank:
             x2="end:Q",
             color=alt.Color("kind:N", legend=None,
                             scale=alt.Scale(domain=["benefit", "cost", "surplus"],
-                                            range=["#4a4a4a", "#b5b5b5", "#111111"])),
+                                            range=[SKY, LIGHT, DEEP])),
             tooltip=[alt.Tooltip("part:N", title="Part"), alt.Tooltip("value:Q", title="CHF", format="+.0f")],
         )
-        labels = alt.Chart(steps).mark_text(align="left", dx=6, color="#333333").encode(
+        labels = alt.Chart(steps).mark_text(align="left", dx=6, color=TEXT).encode(
             y=alt.Y("part:N", sort=None), x="label_x:Q", text=alt.Text("value:Q", format="+.0f"),
         )
-        zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color="#999999").encode(x="x:Q")
+        zero = alt.Chart(pd.DataFrame({"x": [0]})).mark_rule(color=RULE).encode(x="x:Q")
         st.altair_chart((bars + labels + zero).properties(height=220))
 
 
@@ -288,21 +321,21 @@ with tab_rank:
         season["date"] = pd.to_datetime(season["date"])
         ski_day = season[season["date"] == pd.Timestamp(day)]
 
-        st.markdown(f"##### Typical snow depth over the season at {sel['resort']}")
-        st.caption(f"Median snow depth on each calendar day over all past winters at {stn['station_name']} "
-                   f"({stn['station_code']}, {stn['station_alt']:.0f} m, {stn['dist_km']:.1f} km from the resort). "
-                   "This is what is normal at that time of year, not a forecast for this winter; the same values go "
-                   "into your benefit B. Dashed line = your ski day.")
+        st.subheader(f":blue[:material/ac_unit:] Typical snow depth over the season at {sel['resort']}")
+        st.caption(f"What is normal at {stn['station_name']} at that time of year. Dashed line = your ski day.",
+                   help=f"Median snow depth on each calendar day over all past winters at {stn['station_name']} "
+                        f"({stn['station_code']}, {stn['station_alt']:.0f} m, {stn['dist_km']:.1f} km from the resort). "
+                        "Not a forecast for this winter; the same values go into your benefit B.")
         base = alt.Chart(season).encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b", tickCount="month")))
-        line = base.mark_line(color="#4a4a4a", strokeWidth=2).encode(
+        line = base.mark_line(color=SKY, strokeWidth=2).encode(
             y=alt.Y("HS_exp:Q", title="Snow depth (cm)"))
         nearest = alt.selection_point(fields=["date"], nearest=True, on="mouseover", empty=False)
         picker = base.mark_rule(opacity=0).encode(
             tooltip=[alt.Tooltip("date:T", title="Date", format="%-d %B"),
                      alt.Tooltip("HS_exp:Q", title="Snow depth (cm)", format=".0f")]).add_params(nearest)
-        hover = base.mark_circle(size=60, color="#4a4a4a").encode(y="HS_exp:Q").transform_filter(nearest)
-        rule = alt.Chart(ski_day).mark_rule(color="#999999", strokeDash=[4, 4]).encode(x="date:T")
-        dot = alt.Chart(ski_day).mark_point(filled=True, size=90, color="#111111").encode(x="date:T", y="HS_exp:Q")
+        hover = base.mark_circle(size=60, color=SKY).encode(y="HS_exp:Q").transform_filter(nearest)
+        rule = alt.Chart(ski_day).mark_rule(color=RULE, strokeDash=[4, 4]).encode(x="date:T")
+        dot = alt.Chart(ski_day).mark_point(filled=True, size=90, color=DEEP).encode(x="date:T", y="HS_exp:Q")
         st.altair_chart((line + picker + hover + rule + dot).properties(height=220))
 
         l1, l2 = st.columns(2)
@@ -310,29 +343,6 @@ with tab_rank:
         l2.page_link("pages/2_Snow_Future.py", label="Snow Future: melt over the next 3 weeks")
 
 
-        # price against travel time for all open resorts on that day (task 17.4)
-        sc = table.assign(status=table["worth"].map({True: "worth the trip", False: "not worth it"}))
-        STATUS = alt.Scale(domain=["worth the trip", "not worth it"], range=["#111111", "#b5b5b5"])
-        SHAPES = alt.Scale(domain=["worth the trip", "not worth it"], range=["circle", "triangle-down"])
-        points = alt.Chart(sc).mark_point(filled=True, size=90).encode(
-            x=alt.X("T_h:Q", title="Travel time, round trip (h)"),
-            y=alt.Y("P:Q", title="Day pass (CHF)", scale=alt.Scale(zero=False, padding=12)),
-            color=alt.Color("status:N", title=None, scale=STATUS),
-            shape=alt.Shape("status:N", title=None, scale=SHAPES),
-            tooltip=[alt.Tooltip("resort:N", title="Resort"), alt.Tooltip("rank:Q", title="Rank"),
-                     alt.Tooltip("P:Q", title="Day pass (CHF)", format=".2f"),
-                     alt.Tooltip("T_txt:N", title="Travel time, round trip"),
-                     alt.Tooltip("CS:Q", title="Consumer surplus (CHF)", format=".0f")],
-        )
-        chosen = sc[sc["resort_id"] == sel["resort_id"]]
-        ring = alt.Chart(chosen).mark_point(size=300, color="#111111", strokeWidth=2).encode(x="T_h:Q", y="P:Q")
-        name = alt.Chart(chosen).mark_text(align="left", dx=12, dy=-10, color="#333333").encode(
-            x="T_h:Q", y="P:Q", text="resort:N")
-
-        st.subheader("Price and travel time")
-        st.altair_chart((points + ring + name).properties(height=320))
-        st.caption(f"Resorts open on {day.day} {day:%B %Y}. Hover over a point for details; "
-                   "the circled point is the resort selected in the ranking.")
 
         # breakdown per attribute (task 17.3): raw value → x̃ → w → w·x̃, same functions as the ranking
         row = data[(data["resort_id"] == sel["resort_id"]) & (data["date"] == day.isoformat())]
@@ -419,10 +429,11 @@ with tab_details:
         ids = resorts.index.tolist()
         # open on the resort clicked in the ranking (17.3); without a ranking: the first resort
         default = ids.index(sel["resort_id"]) if sel is not None else 0
-        rid = st.selectbox("Resort", ids, index=default, format_func=lambda i: resorts.loc[i, "resort"])
+        with st.container(key="resort_search"):   # bigger text, CSS in src/page3_style.py
+            rid = st.selectbox("Resort", ids, index=default, format_func=lambda i: resorts.loc[i, "resort"])
         a = resorts.loc[rid]
 
-        st.markdown("##### Ski area")
+        st.subheader("Ski area")
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Pistes", f"{a['piste_km']:.0f} km")
         c2.metric("Lifts", f"{a['lifts']:.0f}")
@@ -445,7 +456,7 @@ with tab_details:
         cal["date"] = pd.to_datetime(cal["date"])
         open_days = cal.dropna(subset=["price"])
 
-        st.markdown("##### Day-pass price")
+        st.subheader("Day-pass price")
         if open_days.empty:
             st.info("No day-pass prices for this resort yet.")
         else:
@@ -455,16 +466,22 @@ with tab_details:
             p3.metric("Most expensive day", f"CHF {open_days['price'].max():.0f}")
 
             pc_base = alt.Chart(cal).encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b", tickCount="month")))
-            pc_line = pc_base.mark_line(interpolate="step-after", color="#4a4a4a").encode(
-                y=alt.Y("price:Q", title="Day pass (CHF)", scale=alt.Scale(zero=False, padding=12)))
+            # smooth line with a light-blue area below; y-axis with some room above and below, so that small
+            # price changes do not look like big jumps
+            lo, hi = float(open_days["price"].min()), float(open_days["price"].max())
+            pad = max((hi - lo) * 0.6, hi * 0.05)
+            pc_y = alt.Y("price:Q", title="Day pass (CHF)", scale=alt.Scale(domain=[lo - pad, hi + pad], nice=True))
+            pc_area = pc_base.mark_area(interpolate="monotone", color=ICE_AREA, opacity=.9).encode(
+                y=pc_y, y2=alt.datum(lo - pad))
+            pc_line = pc_base.mark_line(interpolate="monotone", color=SKY, strokeWidth=2.2).encode(y=pc_y)
             pc_near = alt.selection_point(fields=["date"], nearest=True, on="mouseover", empty=False)
             pc_pick = pc_base.mark_rule(opacity=0).encode(
                 tooltip=[alt.Tooltip("date:T", title="Date", format="%a %-d %B"),
-                         alt.Tooltip("price:Q", title="Day pass (CHF)", format=".2f")]).add_params(pc_near)
-            pc_dot = pc_base.mark_circle(size=60, color="#4a4a4a").encode(y="price:Q").transform_filter(pc_near)
+                         alt.Tooltip("price:Q", title="Day pass (CHF)", format=".0f")]).add_params(pc_near)
+            pc_dot = pc_base.mark_circle(size=60, color=SKY).encode(y="price:Q").transform_filter(pc_near)
             pc_ski = alt.Chart(cal[cal["date"] == pd.Timestamp(day)]).mark_rule(
-                color="#999999", strokeDash=[4, 4]).encode(x="date:T")
-            st.altair_chart((pc_line + pc_pick + pc_dot + pc_ski).properties(height=240))
+                color=RULE, strokeDash=[4, 4]).encode(x="date:T")
+            st.altair_chart((pc_area + pc_line + pc_pick + pc_dot + pc_ski).properties(height=240))
 
             if (open_days["price_source"] == "tariff").all():
                 source = "Fixed price from the resort's price list (no date-specific online price)."
@@ -480,7 +497,7 @@ with tab_details:
             return f"{h} h {m:02d} min" if h else f"{m} min"
 
         tr, ca = train_info.loc[rid], car_info.loc[rid]
-        st.markdown("##### Getting there from Zürich HB")
+        st.subheader("Getting there from Zürich HB")
         g1, g2 = st.columns(2, gap="large")
         with g1:
             st.markdown("**Train**")
@@ -495,8 +512,8 @@ with tab_details:
             shuttle = (f", incl. {ca['extra_min_one_way']:.0f} min shuttle/walk each way"
                        if ca["extra_min_one_way"] > 0 else "")
             st.caption(f"{ca['km_round']:.0f} km; out {hm(ca['t_out_min'])}, back {hm(ca['t_back_min'])}{shuttle}.")
-            st.metric("Cost, round trip", f"CHF {ca['k_car']:.2f}")
-            extra = f" + shuttle CHF {ca['extra_chf_return']:.2f}" if ca["extra_chf_return"] > 0 else ""
+            st.metric("Cost, round trip", f"CHF {ca['k_car']:.0f}")
+            extra = f" + shuttle CHF {ca['extra_chf_return']:.0f}" if ca["extra_chf_return"] > 0 else ""
             st.caption(f"{ca['km_round']:.0f} km × CHF {ca['cost_per_km']:.2f} + parking CHF {ca['parking_chf_day']:.0f}{extra}.")
             if ca["car_train_chf_mon_thu"] > 0:
                 ct_wd, ct_we = ca["car_train_chf_mon_thu"], ca["car_train_chf_fri_sun"]
@@ -513,7 +530,7 @@ with tab_details:
 
         sn, mp = st.columns([3, 2], gap="large")
         with sn:
-            st.markdown("##### Snow")
+            st.subheader(":blue[:material/ac_unit:] Snow")
             sea = data.loc[data["resort_id"] == rid, ["date", "HS_exp", "HN3_exp"]].copy()
             sea["date"] = pd.to_datetime(sea["date"])
             on_day = sea[sea["date"] == pd.Timestamp(day)]
@@ -522,15 +539,15 @@ with tab_details:
                 s1.metric(f"Snow depth on {day.day} {day:%b}", f"{on_day['HS_exp'].iloc[0]:.0f} cm")
                 s2.metric("New snow (3 days)", f"{on_day['HN3_exp'].iloc[0]:.0f} cm")
             sd_base = alt.Chart(sea).encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b", tickCount="month")))
-            sd_line = sd_base.mark_line(color="#4a4a4a", strokeWidth=2).encode(
+            sd_line = sd_base.mark_line(color=SKY, strokeWidth=2).encode(
                 y=alt.Y("HS_exp:Q", title="Snow depth (cm)"))
             sd_near = alt.selection_point(fields=["date"], nearest=True, on="mouseover", empty=False)
             sd_pick = sd_base.mark_rule(opacity=0).encode(
                 tooltip=[alt.Tooltip("date:T", title="Date", format="%-d %B"),
                          alt.Tooltip("HS_exp:Q", title="Snow depth (cm)", format=".0f"),
                          alt.Tooltip("HN3_exp:Q", title="New snow, 3 days (cm)", format=".0f")]).add_params(sd_near)
-            sd_dot = sd_base.mark_circle(size=60, color="#4a4a4a").encode(y="HS_exp:Q").transform_filter(sd_near)
-            sd_ski = alt.Chart(on_day).mark_rule(color="#999999", strokeDash=[4, 4]).encode(x="date:T")
+            sd_dot = sd_base.mark_circle(size=60, color=SKY).encode(y="HS_exp:Q").transform_filter(sd_near)
+            sd_ski = alt.Chart(on_day).mark_rule(color=RULE, strokeDash=[4, 4]).encode(x="date:T")
             st.altair_chart((sd_line + sd_pick + sd_dot + sd_ski).properties(height=220))
             st.caption(f"Expected values (historical median/mean per calendar day) at {sd['station_name']} "
                        f"({sd['station_code']}, {sd['station_alt']:.0f} m, {sd['dist_km']:.1f} km from the resort); "
@@ -538,7 +555,7 @@ with tab_details:
             st.page_link("pages/1_Snow_History.py", label="Snow History at this station")
             st.page_link("pages/2_Snow_Future.py", label="Snow Future at this station")
         with mp:
-            st.markdown("##### Location")
+            st.subheader("Location")
             st.map(pd.DataFrame({"lat": [a["lat"]], "lon": [a["lon"]]}), zoom=9, height=300)
             st.markdown(f"[Open in Google Maps](https://www.google.com/maps/search/?api=1&query={a['lat']},{a['lon']})")
             st.caption("Point = valley station.")
@@ -572,7 +589,7 @@ with tab_details:
             hide_index=True,
             column_config={
                 "resort": "Resort",
-                "price": st.column_config.NumberColumn(f"Day pass {day.day} {day:%b}", format="CHF %.2f"),
+                "price": st.column_config.NumberColumn(f"Day pass {day.day} {day:%b}", format="CHF %.0f"),
                 "piste_km": st.column_config.NumberColumn("Piste km", format="%.0f km"),
                 "km_blue": st.column_config.NumberColumn("Blue", format="%.0f km"),
                 "share_blue": st.column_config.NumberColumn("Blue %", format="%.0f %%"),
