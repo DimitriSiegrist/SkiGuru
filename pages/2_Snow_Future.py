@@ -3,13 +3,14 @@ import pandas as pd
 import streamlit as st
 
 from src.data import load_snow, load_stations, load_temperature
-from src.map import BASEMAPS, map_legend, station_map
+from src.map import station_picker
 from src.melt import forecast, fresh_stock, load_model, uncertainty
-from src.style import setup_page
+from src.style import format_metres, setup_page
 
 setup_page("Snow Future")
 
-snow, live = load_snow()
+# --- Data: snow and temperature of all stations, the station list and the fitted model ---
+snow, _ = load_snow()
 stations = load_stations()
 temp = load_temperature()
 model = load_model()
@@ -18,52 +19,30 @@ st.title("Snow Future")
 st.caption("How long will the snow already lying last if none falls?")
 
 # --- Station: the one chosen on another page, otherwise the one with the most snow ---
-names = dict(zip(stations["station_code"], stations["name"]))
-codes = stations.sort_values("name")["station_code"].tolist()
-if st.session_state.get("station") not in codes:
+# A station that is not reporting at the moment cannot be shown, for example one handed over by the Resort Finder
+not_reporting = st.session_state.get("station")
+if not_reporting not in set(stations["station_code"]):
     st.session_state.station = stations.sort_values("HS")["station_code"].iloc[-1]
-if "melt_last_click" not in st.session_state:
-    st.session_state.melt_last_click = None
+else:
+    not_reporting = None
 
-top_left, top_right = st.columns([1, 1], gap="large")
-with top_left:
-    basemap = st.radio("Map", list(BASEMAPS), horizontal=True)
-with top_right:
-    searched = st.selectbox(
-        "Find a station",
-        options=codes,
-        index=codes.index(st.session_state.station),
-        format_func=lambda c: f"{names[c]} ({c})",
-    )
-    if searched != st.session_state.station:
-        st.session_state.station = searched
-        st.rerun()
-
-selected = st.session_state.station
+# --- Map style, station search and map. The column on the right holds the scenario ---
+selected, side = station_picker(stations, "future", height=520)
 station = stations[stations["station_code"] == selected].iloc[0]
 
+# Where the forecast starts: the last measured depth and the fresh snow of the three weeks before it
 history = snow[(snow["station_code"] == selected) & snow["HS"].notna()].sort_values("date")
 today = history["date"].iloc[-1]
 depth = float(history["HS"].iloc[-1])
 fresh = fresh_stock(history, today)
 
-map_col, side = st.columns([2, 1], gap="large")
-
-with map_col:
-    clicked = station_map(stations, selected, basemap, height=520, key="melt_map")
-    map_legend()
-
-# --- Process a new click on the map ---
-if clicked is not None and clicked != st.session_state.melt_last_click:
-    st.session_state.melt_last_click = clicked
-    st.session_state.station = clicked
-    st.rerun()
-
 with side:
+    # --- Name, elevation and the snow depth the forecast starts from ---
+    if not_reporting is not None:
+        st.info(f"Station {not_reporting} is not reporting at the moment. Showing the station with the most snow instead.")
     st.subheader(station["name"])
-    elevation = f"{station['elevation']:,.0f}".replace(",", "'")
-    st.caption(f"{selected} · {elevation} m a.s.l.")
-    st.metric(f"Snow depth · {today:%d %b}", f"{depth:.0f} cm")
+    st.caption(f"{selected} · {format_metres(station['elevation'])} m a.s.l.")
+    st.metric(f"Snow depth · {today.day} {today:%b}", f"{depth:.0f} cm")
 
     if depth <= 0:
         st.info("No snow at this station right now, so there is nothing to melt.")
@@ -85,9 +64,9 @@ with side:
         normal = float(same_days["TA_mean"].mean())
         start = min(15.0, max(-15.0, round(normal * 2) / 2))
         label += f" (historical mean {normal:.1f} °C)"
-    temperature = st.slider(label, -15.0, 15.0, start, 0.5)
+    temperature = st.slider(label, -15.0, 15.0, start, 0.5, format="%.1f")
 
-# --- Forecast ---
+# --- Forecast: the expected depth per day, today's depth in front, and the range around it ---
 curve = forecast(depth, fresh, [temperature] * horizon, first_day, model["coefficients"])
 curve = pd.concat([pd.Series([depth], index=[today]), curve])
 lower, upper = uncertainty(curve, model["errors"])
@@ -95,7 +74,7 @@ lower, upper = uncertainty(curve, model["errors"])
 st.divider()
 st.markdown("##### Forecast without new snow")
 
-# --- Method ---
+# --- Method: the model, its variables and the estimated coefficients ---
 with st.expander("How is the forecast calculated?"):
     coefficient = model["coefficients"]
     result = model["results"]
@@ -107,6 +86,7 @@ with st.expander("How is the forecast calculated?"):
         "settling faster, and melt from warmth, which is stronger the higher the sun."
     )
 
+    # The equation and what each symbol stands for
     st.markdown("**Model**")
     st.latex(
         r"HS_{i,t-1} - HS_{i,t} = \sigma \cdot HS_{i,t-1} + \nu \cdot F_{i,t-1} "
@@ -123,15 +103,16 @@ with st.expander("How is the forecast calculated?"):
 """
     )
 
+    # The regression table, filled from data_clean/melt_model.json
     st.markdown("**Results**")
     st.markdown("Dependent variable: daily decline of the snow depth in cm")
     st.markdown(
         rf"""
 | | Coefficient | Std. error | t statistic |
 |---|---|---|---|
-| $\sigma$, snow depth the day before | {coefficient["HS_before"]:.4f} | {error["HS_before"]:.4f} | {t["HS_before"]:.1f} |
-| $\nu$, fresh snow stock | {coefficient["fresh"]:.4f} | {error["fresh"]:.4f} | {t["fresh"]:.1f} |
-| $\delta$, degrees above freezing × sun index | {coefficient["warm_sun"]:.4f} | {error["warm_sun"]:.4f} | {t["warm_sun"]:.1f} |
+| $\sigma$, snow depth the day before | {coefficient["HS_before"]:.5f} | {error["HS_before"]:.5f} | {t["HS_before"]:.1f} |
+| $\nu$, fresh snow stock | {coefficient["fresh"]:.5f} | {error["fresh"]:.5f} | {t["fresh"]:.1f} |
+| $\delta$, degrees above freezing × sun index | {coefficient["warm_sun"]:.5f} | {error["warm_sun"]:.5f} | {t["warm_sun"]:.1f} |
 | Observations | {result["observations"]:,} | | |
 | Stations | {result["stations"]} | | |
 | $R^2$ | {result["r2"]:.3f} | | |
@@ -142,6 +123,7 @@ with st.expander("How is the forecast calculated?"):
         "Standard errors clustered by station and by day."
     )
 
+    # How good the forecast is, what it leaves out, and the sources
     st.markdown("**Forecast**")
     st.markdown(
         f"Over {result['spells_14']:,} periods of 14 days without snowfall, "
@@ -163,6 +145,7 @@ data = pd.DataFrame({
 data["Expected snow depth"] = data["Depth"].map("{:.0f} cm".format)
 data["95 % interval"] = [f"[{low:.0f}, {high:.0f}] cm" for low, high in zip(data["Lower"], data["Upper"])]
 
+# The band is the 95 % interval, the line the expected depth
 base = alt.Chart(data).encode(x=alt.X("Date:T", title=None))
 band = base.mark_area(opacity=0.18, color="#1f5f93").encode(
     y=alt.Y("Lower:Q", title="Snow depth in cm"), y2="Upper:Q"
@@ -171,7 +154,7 @@ line = base.mark_line(color="#1f5f93").encode(y="Depth:Q")
 
 # The day nearest to the pointer is picked, wherever the pointer is in the chart
 nearest = alt.selection_point(fields=["Date"], nearest=True, on="mouseover", empty=False)
-tip = [alt.Tooltip("Date:T", format="%d %B"), "Expected snow depth:N", "95 % interval:N"]
+tip = [alt.Tooltip("Date:T", format="%-d %B"), "Expected snow depth:N", "95 % interval:N"]
 picker = base.mark_rule(opacity=0).encode(tooltip=tip).add_params(nearest)
 point = base.mark_circle(size=80, color="#1f5f93", opacity=1).encode(y="Depth:Q").transform_filter(nearest)
 
