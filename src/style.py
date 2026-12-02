@@ -4,9 +4,11 @@ from pathlib import Path
 
 import streamlit as st
 
+# Where the images of the app lie
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 ICON = ASSETS / "icon.png"
 
+# The CSS every page gets: serif titles in dark blue, slightly larger captions, links and lines in blue tones
 STYLE = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap');
@@ -30,24 +32,16 @@ h1 { font-size: 3.4rem !important; line-height: 1.05 !important; }
 
 #MainMenu, footer { visibility: hidden; }
 
-.st-key-group_touring, .st-key-group_piste {
-    border: 1px solid #0B3D6B !important;
-    border-radius: 0 !important;
-}
-
 a, a:visited, a:hover { color: #0B3D6B !important; }
 
 hr { border-color: #E3EEF7 !important; }
-
-.eyebrow {
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    font-size: .72rem;
-    color: #5B7189;
-    margin: 0 0 .4rem 0;
-}
 </style>
 """
+
+
+def format_metres(value):
+    """2536.0 -> 2'536"""
+    return f"{value:,.0f}".replace(",", "'")
 
 
 def setup_page(title):
