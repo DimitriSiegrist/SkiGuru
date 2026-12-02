@@ -8,6 +8,7 @@ import streamlit as st
 
 from src.daily import to_daily
 
+# Where the stored data lies and where the live data comes from
 BASE = Path(__file__).resolve().parent.parent
 SNOW = BASE / "data_clean" / "daily_snow.parquet"
 TEMPERATURE = BASE / "data_clean" / "daily_temp.parquet"
@@ -28,6 +29,7 @@ def _fetch_api(days=7):
     if new.empty:
         return None
 
+    # The same columns as in the stored file. A slightly negative depth is a measuring error
     new["date"] = pd.to_datetime(new["measure_date"]).dt.normalize()
     new["hyear"] = new["date"].dt.year + (new["date"].dt.month >= 10).astype(int)
     new.loc[new["HS"] < 0, "HS"] = 0.0
@@ -37,24 +39,20 @@ def _fetch_api(days=7):
 @st.cache_data(ttl=1800, show_spinner="Loading snow data ...")
 def load_snow():
     """Returns (data, live). live is False if the API could not be reached."""
+    # The stored history of all stations
     data = pd.read_parquet(SNOW)
     data["station_code"] = data["station_code"].astype(str)
 
+    # The last days from the API. If it cannot be reached, the stored data is shown alone
     try:
         new = _fetch_api()
     except Exception:
         new = None
 
-    if new is None:
-        return data.sort_values(["station_code", "date"]).reset_index(drop=True), False
-
-    data = pd.concat([data, new], ignore_index=True)
-    data = (
-        data.drop_duplicates(["station_code", "date"], keep="last")
-        .sort_values(["station_code", "date"])
-        .reset_index(drop=True)
-    )
-    return data, True
+    # A day that is in both comes from the API
+    if new is not None:
+        data = pd.concat([data, new], ignore_index=True).drop_duplicates(["station_code", "date"], keep="last")
+    return data.sort_values(["station_code", "date"]).reset_index(drop=True), new is not None
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
@@ -64,9 +62,11 @@ def load_temperature():
     The archive holds the long history. The recent file holds the days added
     since by scripts/update_temperature.py and wins where both have a day.
     """
+    # The long archive
     temp = pd.read_parquet(TEMPERATURE)
     temp["station_code"] = temp["station_code"].astype(str)
 
+    # The days added since. A day that is in both files comes from the recent one
     if TEMPERATURE_RECENT.exists():
         recent = pd.read_parquet(TEMPERATURE_RECENT)
         recent["station_code"] = recent["station_code"].astype(str)
@@ -85,6 +85,7 @@ def load_temperature_live(code):
 
     Fills the gap between two runs of the scheduled update. None if unavailable.
     """
+    # Anything that goes wrong counts as no live data, the page then shows the stored days only
     try:
         response = requests.get(
             MEASUREMENTS.format(code=code), params={"period_in_days": 7}, timeout=15
@@ -101,6 +102,7 @@ def load_temperature_live(code):
 @st.cache_data(ttl=1800, show_spinner=False)
 def load_bulletin():
     """Current SLF avalanche bulletin as GeoJSON. None if unavailable."""
+    # Anything that goes wrong counts as no bulletin
     try:
         response = requests.get(BULLETIN, timeout=15)
         response.raise_for_status()
@@ -120,10 +122,12 @@ def load_stations(active_days=7):
     stations = pd.read_csv(STATIONS)
     stations = stations[stations["type"] == "snow"].copy()
 
+    # Only stations that reported during the last days are shown
     last_seen = data.groupby("station_code")["date"].max()
     active = last_seen[last_seen >= last_seen.max() - pd.Timedelta(days=active_days)].index
     stations = stations[stations["station_code"].isin(active)]
 
+    # The current snow depth is the last value each station measured
     latest = (
         data[data["station_code"].isin(stations["station_code"])]
         .sort_values("date")
