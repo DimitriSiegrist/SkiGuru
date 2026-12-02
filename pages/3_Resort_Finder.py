@@ -7,12 +7,39 @@ import streamlit as st
 from src.finder import (DEFAULT_IMPORTANCE, DEFAULT_TOTAL, LEVEL_KM, ROOT, benefit, consumer_surplus,
                         load_data, merge_tables, rank_resorts, scaled_attributes,
                         weights_from_importance)
+from src.resort_map import resort_map
 from src.style import setup_page
 
 setup_page("Resort Finder")
 
+# selected resort's name (container key "selected_resort") sticks below the app header while scrolling;
+# Streamlit wraps every container in a wrapper div of the same height, so the sticky rule goes on that wrapper
+st.markdown("""<style>
+[data-testid="stLayoutWrapper"]:has(> .st-key-selected_resort),
+[data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-selected_resort) {
+    position: sticky; top: 0; z-index: 990;   /* top: 0 → no gap above (the app header is transparent) */
+}
+.st-key-selected_resort {
+    background: #ffffff; padding: .8rem 0 .3rem 0; border-bottom: 1px solid #ececec;
+}
+</style>""", unsafe_allow_html=True)
+
+
+def fmt_hours(h):
+    """Decimal hours → "3 h 05 min" (minutes with two digits, so the text column sorts correctly below 10 h)."""
+    m = round(h * 60)
+    return f"{m // 60} h {m % 60:02d} min"
+
+
+def reset_inputs():
+    """"Reset": new keys for all sidebar inputs (counter reset_n) → Streamlit draws new widgets with their defaults.
+    Deleting the old keys only changes the results, not what the sliders show."""
+    st.session_state.reset_n = st.session_state.get("reset_n", 0) + 1
+
+
 st.title("Resort Finder")
-st.caption("Which ski resort is worth the trip from Zürich HB on your day?")
+st.caption("Which ski resort is worth the trip from Zürich HB on your day? Resorts are ranked by your "
+           "consumer surplus (CS): what the day is worth to you minus everything it costs you (day pass, travel, travel time).")
 
 
 # cached for 6 h: the GitHub Actions update prices (weekly) and snow (twice a week) in data_clean/,
@@ -47,29 +74,74 @@ first, last = dt.date.fromisoformat(dates[0]), dt.date.fromisoformat(dates[-1])
 
 # --- sidebar inputs (task 17.1) ---
 with st.sidebar:
-    st.header("Your ski day")
-    st.caption("Start point: Zürich HB")
-    start = min(max(first, dt.date.today()), last)   # before the season → first day; during it → today
-    day = st.date_input("Ski day", value=start, min_value=start, max_value=last)
-    mode = st.radio("Travel", ["train", "car"], horizontal=True)
-    travel_pass = st.selectbox("Travel pass", ["none", "Halbtax", "GA"], index=1)
-    v = st.number_input("Value of time (CHF per hour)", min_value=0, max_value=200, value=20, step=5)
-    use_budget = st.checkbox("Set a budget")
-    budget = st.number_input("Budget for day pass + travel (CHF)", min_value=0, max_value=500,
-                             value=150, step=10, disabled=not use_budget)
-    budget = budget if use_budget else None   # None → no filter in rank_resorts()
-    B0 = st.slider("What is a ski day as such worth to you? (B₀, CHF)", 0, 400, 150, step=10)
+    R = st.session_state.get("reset_n", 0)   # part of every input key; "Reset" increases it → new widgets with defaults
+    with st.form("inputs", border=False):
+        st.header("Your ski day")
+        st.caption("Start point: Zürich HB")
+        start = min(max(first, dt.date.today()), last)   # before the season → first day; during it → today
+        day = st.date_input("Ski day", value=start, min_value=start, max_value=last, key=f"in_day_{R}")
+        mode = st.radio("Travel", ["train", "car"], horizontal=True, key=f"in_mode_{R}")
+        travel_pass = st.selectbox("Travel pass", ["none", "Halbtax", "GA"], index=1, key=f"in_pass_{R}")
+        v = st.number_input("Value of time (CHF per hour)", min_value=0, max_value=200, value=20, step=5, key=f"in_v_{R}")
+        use_budget = st.checkbox("Set a budget", key=f"in_use_budget_{R}")
+        budget = st.number_input(
+            "Budget for day pass + travel (CHF)", min_value=0, max_value=500,
+            value=150, step=10, key=f"in_budget_{R}",
+            help="The most you can or want to **spend** on the day: day pass (P) + travel cost (K). "
+                "Resorts above it are removed from the ranking. The budget does not change how good a resort is "
+                "or whether the trip is worth it. Your travel time is not counted, because you don't pay it in cash. "
+                "Only used if \"Set a budget\" is ticked.")
+        budget = budget if use_budget else None   # None → no filter in rank_resorts()
+        B0 = st.slider(
+            "What is a ski day as such worth to you? (B₀, CHF)", 0, 400, 150, step=10, key=f"in_B0_{R}",
+            help="What a day of skiing is worth to you as such, at the most basic resort, before piste km, "
+                "snow etc. are counted. It is the starting point of your benefit B; the attributes below add to it.\n\n"
+                "**Difference from the budget:** the budget is what you *can spend* (a limit on P + K). "
+                "B₀ is what the day is *worth to you*. A resort is worth the trip if "
+                "B − P − K − v·T ≥ 0 (v·T = your travel time valued at your value of time).\n\n"
+                "B₀ is the same for every resort, so it does not change the order of the ranking. "
+                "It only decides how many resorts are worth the trip.")
 
-    st.header("What matters to you")
-    level = st.radio("Your level", ["beginner", "intermediate", "expert"], index=1, horizontal=True)
-    total = st.number_input("How much more is a day at your ideal resort worth than at the most basic one? (CHF)",
-                            min_value=0, max_value=1000, value=DEFAULT_TOTAL, step=10)
-    st.caption("Importance: 0 = not important … 5 = very important")
-    LABELS = {"piste_km": "Piste km", "vertical_drop": "Vertical drop", "top_alt": "Top altitude",
-              "snowmaking_share": "Snowmaking", "difficulty": "Pistes at your level",
-              "x_snow_depth": "Snow depth", "x_new_snow": "New snow",
-              "rating_family": "Family friendly", "rating_freeride": "Freeride", "rating_park": "Snow park"}
-    importance = {k: st.slider(label, 0, 5, DEFAULT_IMPORTANCE[k]) for k, label in LABELS.items()}
+        st.header("What matters to you")
+        level = st.radio(
+            "Your level", ["beginner", "intermediate", "expert"], index=1, horizontal=True, key=f"in_level_{R}",
+            help="Decides which pistes count for \"Pistes at your level\": beginner → blue, "
+                "intermediate → red, expert → black.")
+        total = st.number_input(
+            "How much more is a day at your ideal resort worth than at the most basic one? (CHF)",
+            min_value=0, max_value=1000, value=DEFAULT_TOTAL, step=10, key=f"in_total_{R}",
+            help="Extra CHF a day is worth to you at a resort that is best in everything you care about, "
+                "compared with one that is worst in everything. This amount is split over the attributes below "
+                "by their importance: CHF for an attribute = this amount × its importance ÷ sum of all importances. "
+                "A resort gets the full CHF of an attribute if it is the best on it, none if it is the worst.")
+        st.caption("Importance: 0 = not important … 5 = very important")
+        LABELS = {"piste_km": "Piste km", "vertical_drop": "Vertical drop", "top_alt": "Top altitude",
+                "snowmaking_share": "Snowmaking", "difficulty": "Pistes at your level",
+                "x_snow_depth": "Snow depth", "x_new_snow": "New snow",
+                "rating_family": "Family friendly", "rating_freeride": "Freeride", "rating_park": "Snow park"}
+        HELP = {
+            "piste_km": "Total length of the pistes (Skiresort.info). Worst 25 km, best 425 km.",
+            "vertical_drop": "Height difference between the lowest and the highest point of the ski area. "
+                            "Worst 600 m, best 2,400 m.",
+            "top_alt": "Altitude of the highest point of the ski area; higher usually means more reliable snow. "
+                    "Worst 1,800 m, best 3,900 m.",
+            "snowmaking_share": "Share of the pistes with snowmaking (Skiresort.info), 0–100 %. "
+                                "Matters most when there is little natural snow.",
+            "difficulty": "Share of the resort's piste km in the colour of your level (see \"Your level\"). "
+                        "A resort with many pistes at your level scores high.",
+            "x_snow_depth": "Typical snow depth on your ski day: median over all past years on that calendar day "
+                            "at the snow station nearest to the resort. Worst 0 cm, best 200 cm or more.",
+            "x_new_snow": "Typical new snow over 3 days at that time of year: average over all past years at the same "
+                        "station. Worst 0 cm, best 30 cm or more.",
+            "rating_family": "How family friendly the resort is: Skiresort.info test rating, 1 to 5 stars.",
+            "rating_freeride": "How good the freeride terrain is: Skiresort.info test rating, 1 to 5 stars.",
+            "rating_park": "How good the snow parks are: Skiresort.info test rating, 1 to 5 stars.",
+        }
+        importance = {k: st.slider(label, 0, 5, DEFAULT_IMPORTANCE[k], help=HELP[k], key=f"in_imp_{k}_{R}")
+                      for k, label in LABELS.items()}
+        b1, b2 = st.columns(2)
+        b1.form_submit_button("Apply", type="primary", width="stretch")
+        b2.form_submit_button("Reset", on_click=reset_inputs, width="stretch")
 
 # --- result ---
 weights = weights_from_importance(importance, total)
@@ -94,22 +166,25 @@ with tab_rank:
         snow_day = data.loc[data["date"] == day.isoformat(), ["resort_id", "HS_exp", "HN3_exp"]]
         table = ranking.merge(snow_day, on="resort_id", how="left")
         table["worth"] = table["CS"] >= 0   # CS ≥ 0 → worth the trip compared with staying home
+        table["T_txt"] = table["T_h"].map(fmt_hours)   # "3 h 30 min" for the table and the scatter tooltip
 
-        st.caption(f"{table['worth'].sum()} of {len(table)} resorts are worth the trip (CS ≥ 0). "
+        st.caption(f"{table['worth'].sum()} of {len(table)} resorts are worth the trip (consumer surplus ≥ 0). "
                    "Click a row for details.")
         event = st.dataframe(
-            table[["rank", "resort", "CS", "worth", "B", "P", "K", "T_h", "vT", "HS_exp", "HN3_exp"]],
+            table[["rank", "resort", "CS", "worth", "B", "P", "K", "T_txt", "vT", "HS_exp", "HN3_exp"]],
             hide_index=True,
             on_select="rerun", selection_mode="single-row",
             column_config={
                 "rank": st.column_config.NumberColumn("#", width="small"),
                 "resort": "Resort",
-                "CS": st.column_config.NumberColumn("Surplus CS", format="CHF %.0f"),
+                "CS": st.column_config.NumberColumn("Consumer surplus", format="CHF %.0f",
+                                                    help="Benefit B − day pass P − travel cost K − time cost v·T. "
+                                                         "CS ≥ 0 → worth the trip compared with staying home."),
                 "worth": st.column_config.CheckboxColumn("Worth the trip"),
                 "B": st.column_config.NumberColumn("Benefit B", format="CHF %.0f"),
                 "P": st.column_config.NumberColumn("Day pass P", format="CHF %.2f"),
                 "K": st.column_config.NumberColumn("Travel cost K", format="CHF %.2f"),
-                "T_h": st.column_config.NumberColumn("Travel time", format="%.1f h"),
+                "T_txt": st.column_config.TextColumn("Travel time"),
                 "vT": st.column_config.NumberColumn("Time cost v·T", format="CHF %.0f"),
                 "HS_exp": st.column_config.NumberColumn("Snow depth", format="%.0f cm"),
                 "HN3_exp": st.column_config.NumberColumn("New snow (3 days)", format="%.0f cm"),
@@ -125,9 +200,25 @@ with tab_rank:
         if over_budget > 0:
             st.caption(f"{over_budget} more open resort(s) above your budget of CHF {budget}.")
 
-        # --- selected resort (task 17.3): clicked row, otherwise the top-ranked resort ---
+        # --- selected resort (task 17.3 + map): the last resort clicked in the table or on the map,
+        #     otherwise the top-ranked resort ---
         rows = event.selection.rows
-        sel = table.iloc[rows[0]] if rows else table.iloc[0]
+        table_pick = table.iloc[rows[0]]["resort_id"] if rows else None
+        map_hits = st.session_state.get("resort_map", {}).get("selection", {}).get("objects", {}).get("resorts", [])
+        map_pick = map_hits[0]["resort_id"] if map_hits else None
+        pick = st.session_state.setdefault("finder_pick", {"table": None, "map": None, "id": None})
+        if map_pick != pick["map"]:          # new click on the map
+            pick["id"] = map_pick
+        elif table_pick != pick["table"]:    # new click in the table
+            pick["id"] = table_pick
+        pick["table"], pick["map"] = table_pick, map_pick
+        ids = table["resort_id"].tolist()
+        sel = table.iloc[ids.index(pick["id"])] if pick["id"] in ids else table.iloc[0]
+
+        st.markdown("##### Map")
+        st.caption("Blue = worth the trip, grey = not worth it, ring = selected resort. Click a resort to select it.")
+        coords = data.drop_duplicates("resort_id")[["resort_id", "lat", "lon"]]
+        resort_map(table.merge(coords, on="resort_id", how="left"), sel["resort_id"])
 
         # share the selected resort's snow station with the snow pages (same key as pages 1 and 2);
         # only when the selected resort changes, so a station picked on a snow page is not overwritten
@@ -136,12 +227,14 @@ with tab_rank:
             st.session_state.station = data.loc[data["resort_id"] == sel["resort_id"], "station_code"].iloc[0]
 
 
-        st.subheader(f"{sel['rank']}. {sel['resort']}")
+        # resort name stays at the top while scrolling through its charts (sticky, CSS at the top of the file)
+        with st.container(key="selected_resort"):
+            st.subheader(f"{sel['rank']}. {sel['resort']}")
         m1, m2, m3, m4, m5 = st.columns(5)
         m1.metric("Benefit B", f"CHF {sel['B']:.0f}")
         m2.metric("Day pass P", f"CHF {sel['P']:.2f}")
         m3.metric("Travel cost K", f"CHF {sel['K']:.2f}")
-        m4.metric(f"Travel time (time cost CHF {sel['vT']:.0f})", f"{sel['T_h']:.1f} h")
+        m4.metric(f"Travel time (time cost CHF {sel['vT']:.0f})", fmt_hours(sel["T_h"]))
         m5.metric("Consumer surplus", f"CHF {sel['CS']:.0f}")
 
         if sel["worth"]:
@@ -164,7 +257,7 @@ with tab_rank:
 
         # waterfall B − P − K − v·T = CS (task 17.3): each cost bar steps down from where the previous one ended
         steps = pd.DataFrame({
-            "part": ["Benefit B", "Day pass P", "Travel cost K", "Time cost v·T", "Surplus CS"],
+            "part": ["Benefit B", "Day pass P", "Travel cost K", "Time cost v·T", "CS"],
             "value": [sel["B"], -sel["P"], -sel["K"], -sel["vT"], sel["CS"]],
             "kind": ["benefit", "cost", "cost", "cost", "surplus"],
         })
@@ -195,9 +288,11 @@ with tab_rank:
         season["date"] = pd.to_datetime(season["date"])
         ski_day = season[season["date"] == pd.Timestamp(day)]
 
-        st.markdown("##### Snow outlook")
-        st.caption(f"Expected snow depth (historical values) at {stn['station_name']} ({stn['station_code']}, "
-                   f"{stn['station_alt']:.0f} m, {stn['dist_km']:.1f} km from the resort); dashed line = your ski day.")
+        st.markdown(f"##### Typical snow depth over the season at {sel['resort']}")
+        st.caption(f"Median snow depth on each calendar day over all past winters at {stn['station_name']} "
+                   f"({stn['station_code']}, {stn['station_alt']:.0f} m, {stn['dist_km']:.1f} km from the resort). "
+                   "This is what is normal at that time of year, not a forecast for this winter; the same values go "
+                   "into your benefit B. Dashed line = your ski day.")
         base = alt.Chart(season).encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b", tickCount="month")))
         line = base.mark_line(color="#4a4a4a", strokeWidth=2).encode(
             y=alt.Y("HS_exp:Q", title="Snow depth (cm)"))
@@ -221,13 +316,13 @@ with tab_rank:
         SHAPES = alt.Scale(domain=["worth the trip", "not worth it"], range=["circle", "triangle-down"])
         points = alt.Chart(sc).mark_point(filled=True, size=90).encode(
             x=alt.X("T_h:Q", title="Travel time, round trip (h)"),
-            y=alt.Y("P:Q", title="Day pass (CHF)", scale=alt.Scale(zero=False)),
+            y=alt.Y("P:Q", title="Day pass (CHF)", scale=alt.Scale(zero=False, padding=12)),
             color=alt.Color("status:N", title=None, scale=STATUS),
             shape=alt.Shape("status:N", title=None, scale=SHAPES),
             tooltip=[alt.Tooltip("resort:N", title="Resort"), alt.Tooltip("rank:Q", title="Rank"),
                      alt.Tooltip("P:Q", title="Day pass (CHF)", format=".2f"),
-                     alt.Tooltip("T_h:Q", title="Travel time (h)", format=".1f"),
-                     alt.Tooltip("CS:Q", title="CS (CHF)", format=".0f")],
+                     alt.Tooltip("T_txt:N", title="Travel time, round trip"),
+                     alt.Tooltip("CS:Q", title="Consumer surplus (CHF)", format=".0f")],
         )
         chosen = sc[sc["resort_id"] == sel["resort_id"]]
         ring = alt.Chart(chosen).mark_point(size=300, color="#111111", strokeWidth=2).encode(x="T_h:Q", y="P:Q")
@@ -265,7 +360,7 @@ with tab_rank:
             "w·x̃": [contrib[k].iloc[0] for k in LABELS],
         })
 
-        with st.expander("How is the CS calculated?"):
+        with st.expander(f"How is the consumer surplus of {sel['resort']} calculated?"):
             st.dataframe(calc, hide_index=True, column_config={
                 "x̃": st.column_config.NumberColumn("Scaled x̃ (0–1)", format="%.2f"),
                 "w": st.column_config.NumberColumn("Weight w", format="CHF %.2f"),
@@ -277,9 +372,42 @@ with tab_rank:
                         f"= **CS = CHF {sel['CS']:.2f}**")
 
     scraped = data["scraped_on"].dropna().max()
-    st.caption(f"CS = B − P − K − v·T. Price: Pricenow, scraped on {scraped}. "
-               "Snow: historical values at TIT2 Titlisboden (until the snow forecast is available). "
-               "Train: Zürich HB → Engelberg incl. 10 min walk; car: OpenRouteService, CHF 0.28/km + CHF 10 parking.")
+    with st.expander("How is the consumer surplus calculated in general – formula and data sources"):
+        st.latex(r"CS = B - P - K - v \cdot T \qquad B = B_0 + \sum_k w_k \, \tilde{x}_k")
+        st.markdown(f"""
+**Consumer surplus (CS):** what the ski day is worth to you (B) minus everything it costs you.
+CS ≥ 0 → the resort is worth the trip compared with staying home. Resorts are ranked by CS, highest first.
+
+**Benefit B**
+- **B₀:** what a ski day as such is worth to you, at the most basic resort. It is the same for every resort,
+  so it changes how many resorts are worth the trip, not their order.
+- **Attributes:** each one is scaled to x̃ between 0 (worst) and 1 (best) with a fixed range:
+  x̃ = (x − worst) ÷ (best − worst), cut at 0 and 1. The ranges come from the real minimum and maximum
+  of the 25 resorts and do not change when resorts are added. Missing values count as 0.5.
+- **Weights w:** your CHF amount ("ideal vs. most basic resort") split by your importance sliders:
+  w = amount × importance ÷ sum of all importances.
+- **Pistes at your level:** share of the resort's piste km in your colour (beginner blue, intermediate red,
+  expert black), scaled with a fixed range per colour.
+- **Snow:** SLF snow station (IMIS) nearest to the resort that is at most 15 km away, at ski-area altitude
+  and has measured for at least 10 winters. Snow depth = median over all past winters on that calendar day
+  (best: 200 cm or more); new snow = average new snow over 3 days at that time of year (best: 30 cm or more).
+  These are typical values, not a forecast.
+- **Ski area:** Skiresort.info (piste km per colour, lifts, altitudes, snowmaking, test ratings 1–5 stars).
+
+**Costs**
+- **Day pass P:** price for your date from the resorts' online shops (Pricenow, Peaksolution, Deskline and
+  the resorts' own shops), latest scrape on {scraped}; fixed tariffs where scraping does not work.
+- **Travel cost K:** train = SBB fare from Zürich HB and back (Halbtax half price, GA free);
+  car = round-trip km (OpenRouteService) × CHF 0.28/km (TCS variable costs) + day parking
+  + car train (Lötschberg, Furka) or shuttle where needed.
+- **Time cost v·T:** round-trip travel time T × your value of time v. Train: SBB timetable
+  (transport.opendata.ch) + walk from the station to the valley station; car: OpenRouteService
+  driving time, without traffic.
+
+**Budget:** only a filter. Resorts where day pass + travel cost (P + K) is above your budget are removed;
+v·T does not count, because you don't pay it in cash. The budget is what you *can spend*,
+B₀ is what the day is *worth to you*.
+""")
 
 with tab_details:
     tab_one, tab_all = st.tabs(["Search a resort", "Compare all resorts"])
@@ -423,6 +551,8 @@ with tab_details:
         comp["snowmaking_pct"] = 100 * comp["snowmaking_share"]
         comp["t_train_h"] = comp["t_train_min"] / 60
         comp["t_car_h"] = comp["t_car_min"] / 60
+        comp["t_train_txt"] = comp["t_train_h"].map(fmt_hours)   # "3 h 30 min" for the table
+        comp["t_car_txt"] = comp["t_car_h"].map(fmt_hours)
 
         f1, f2, f3 = st.columns(3)
         min_km = f1.slider("Minimum piste km", 0, int(comp["piste_km"].max()), 0, step=10)
@@ -438,7 +568,7 @@ with tab_details:
         st.dataframe(
             view[["resort", "price", "piste_km", "km_blue", "share_blue", "km_red", "share_red",
                   "km_black", "share_black", "lifts", "top_alt", "vertical_drop", "snowmaking_pct",
-                  "HS_exp", "t_train_h", "t_car_h"]].sort_values("resort"),
+                  "HS_exp", "t_train_txt", "t_car_txt"]].sort_values("resort"),
             hide_index=True,
             column_config={
                 "resort": "Resort",
@@ -455,8 +585,8 @@ with tab_details:
                 "vertical_drop": st.column_config.NumberColumn("Vertical drop", format="%.0f m"),
                 "snowmaking_pct": st.column_config.NumberColumn("Snowmaking", format="%.0f %%"),
                 "HS_exp": st.column_config.NumberColumn("Snow depth", format="%.0f cm"),
-                "t_train_h": st.column_config.NumberColumn("Train, round trip", format="%.1f h"),
-                "t_car_h": st.column_config.NumberColumn("Car, round trip", format="%.1f h"),
+                "t_train_txt": st.column_config.TextColumn("Train, round trip"),
+                "t_car_txt": st.column_config.TextColumn("Car, round trip"),
             },
         )
         st.caption("Empty day pass = not open on that day. Snow depth = expected value (historical) on that day.")
