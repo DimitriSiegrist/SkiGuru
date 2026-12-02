@@ -14,13 +14,14 @@ from pathlib import Path
 import pandas as pd
 import requests
 
+# The repo root, so that the shared code in src can be imported
 BASE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE))
 
-from src.daily import to_daily  # noqa: E402
+from src.daily import to_daily
 
+# Where the station list and the file with the recent days are, and where the measurements come from
 STATIONS = BASE / "data_clean" / "stations.csv"
-ARCHIVE = BASE / "data_clean" / "daily_temp.parquet"
 RECENT = BASE / "data_clean" / "daily_temp_recent.parquet"
 API = "https://measurement-api.slf.ch/public/api/imis/station/{code}/measurements"
 DAYS = 7  # the API allows 1, 3 or 7
@@ -37,27 +38,13 @@ def fetch(code):
     return pd.DataFrame(rows) if rows else None
 
 
-def compare_with_archive(recent):
-    """Prints how closely the API values match the archive on days both contain."""
-    if not ARCHIVE.exists():
-        return
-    archive = pd.read_parquet(ARCHIVE)
-    archive["station_code"] = archive["station_code"].astype(str)
-    both = recent.merge(archive, on=KEY, suffixes=("", "_archive"))
-    both = both[(both["n"] == 48) & (both["n_archive"] == 48)]
-    if both.empty:
-        print("No complete days in common with the archive yet")
-        return
-    gap = (both["TA_mean"] - both["TA_mean_archive"]).abs()
-    print(f"Days in common with the archive: {len(both)}, "
-          f"largest difference in TA_mean: {gap.max():.2f} °C")
-
-
 def main():
+    # --- The snow stations to fetch ---
     codes = pd.read_csv(STATIONS)
     codes = sorted(codes.loc[codes["type"] == "snow", "station_code"])
     print(f"{len(codes)} snow stations, last {DAYS} days\n")
 
+    # --- One station after the other: fetch and condense to daily values ---
     frames, empty, failed = [], [], []
     for code in codes:
         try:
@@ -77,6 +64,7 @@ def main():
 
     new = pd.concat(frames, ignore_index=True)
 
+    # --- Add the new days to the ones fetched in earlier runs ---
     if RECENT.exists():
         old = pd.read_parquet(RECENT)
         old["station_code"] = old["station_code"].astype(str)
@@ -90,11 +78,11 @@ def main():
         .sort_values(KEY)
         .reset_index(drop=True)
     )
-    compare_with_archive(recent)
 
     recent["station_code"] = recent["station_code"].astype("category")
     recent.to_parquet(RECENT, index=False)
 
+    # --- Summary for the log ---
     print(f"\nFetched {new['date'].nunique()} complete days for {len(frames)} stations, "
           f"{new['date'].min().date()} to {new['date'].max().date()}")
     print(f"Recent file: {len(recent)} rows, "

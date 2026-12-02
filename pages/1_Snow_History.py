@@ -204,7 +204,8 @@ if temp_series.empty:
 else:
     # One column per series, so each line gets a fixed colour: max red, mean dark blue, min light blue
     wide = temp_series.rename(columns={"date": "Date", "TA_max": "Max", "TA_mean": "Mean", "TA_min": "Min"})
-    wide = wide[["Date", "Max", "Mean", "Min"]].astype({"Max": "float64", "Mean": "float64", "Min": "float64"}).round(1)
+    wide = wide[["Date", "Max", "Mean", "Min"]].astype({"Max": "float64", "Mean": "float64", "Min": "float64"})
+    wide = wide.round({"Max": 1, "Mean": 1, "Min": 1})
     st.line_chart(
         wide,
         x="Date",
