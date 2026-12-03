@@ -1,4 +1,5 @@
-"""Scrape day-pass prices for Engelberg-Titlis (Pricenow API) and save them to data_clean/prices.csv.
+"""Scrape day-pass prices for all 25 resorts (one parser per shop platform, fixed tariffs where no shop
+can be scraped) and append them to data_clean/prices.csv.
 
 Run from the repo root:  python scripts/scrape_prices.py
 """
@@ -6,6 +7,7 @@ import json
 import re
 import sys
 import time
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -19,6 +21,26 @@ LOG = ROOT / "logs" / "scrape_prices_log.csv"  # one row per resort and run (tas
 
 USER_AGENT = "SkiGuru student project (UZH, non-commercial)"
 
+# answers other than status 200, counted per status code for the resort being scraped, e.g. {403: 151}.
+# The day-by-day parsers treat such an answer as "no ticket that day" (a closed day looks the same as a
+# blocked request), so the counts are written to the log to show what the shop really answered.
+STATUS_SEEN = Counter()
+
+
+def not_ok(r):
+    """True if the shop did not answer with status 200; counts the status code for the log."""
+    if r.status_code == 200:
+        return False
+    STATUS_SEEN[r.status_code] += 1
+    return True
+
+
+def status_note():
+    """Text for the log's error column, e.g. 'non-200 answers: 403 × 151'; '' if every answer was 200."""
+    if not STATUS_SEEN:
+        return ""
+    return "non-200 answers: " + ", ".join(f"{code} × {n}" for code, n in sorted(STATUS_SEEN.items()))
+
 # one entry per resort: which parser to use and its parameters (task 11.1)
 RESORTS = {
     "engelberg_titlis": {
@@ -27,7 +49,6 @@ RESORTS = {
         "channel_uuid": "dbe49cb5-8c06-498a-901c-fbf65d1166e5",
         "shop": "https://shop.titlis.ch",
         "person_type": "adult_age20to999",
-        "label_prefix": "1 Tag ",
     },
     "flims_laax_falera": {
         "parser": "pricenow",
@@ -35,7 +56,6 @@ RESORTS = {
         "channel_uuid": "e3570742-351d-420b-8f86-ab31a1363e10",
         "shop": "https://shop.laax.com",
         "person_type": "adult",
-        "label_prefix": "2026/27",
     },
     "toggenburg_chaeserrugg": {
         "parser": "pricenow",
@@ -43,7 +63,6 @@ RESORTS = {
         "channel_uuid": "57a22950-c9ed-4a1d-b7e9-a18edccc65a5",
         "shop": "https://shop.chaeserrugg.ch",
         "person_type": "adult",
-        "label_prefix": "4h & 1d Ski Ticket",
     },
     "adelboden_lenk": {
         "parser": "adelboden",
@@ -210,8 +229,14 @@ def fetch_pricenow_month(cfg, year, month):
         return pd.DataFrame(columns=["date", "price"])
 
     raw = pd.json_normalize(options)
-    day = raw[raw["label"].str.startswith(cfg["label_prefix"]) & raw["isAvailable"]].copy()
-    day["date"] = pd.to_datetime(day["value.from"]).dt.tz_convert("Europe/Zurich").dt.date
+    # the shops return one option per start day and ticket length (1 to 14 days). The day pass is the
+    # option that is valid for one day: 24 hours, or 23 on the day the clocks change (2 days = 47 or more).
+    # The option's label is not used: Titlis renamed it from "1 Tag …" to "Ganztägig" in December 2026,
+    # and the scraper then found no day pass.
+    start = pd.to_datetime(raw["value.from"], utc=True)
+    hours = (pd.to_datetime(raw["value.to"], utc=True) - start).dt.total_seconds() / 3600
+    day = raw[(hours < 36) & raw["isAvailable"]].copy()   # no match → empty table → "only 0 days" in the log
+    day["date"] = start[day.index].dt.tz_convert("Europe/Zurich").dt.date
     day["price"] = day["price.minPrice"] / 100  # Rappen → CHF
     return day[["date", "price"]]
 
@@ -297,7 +322,7 @@ def fetch_grimentz_day(cfg, day):
                "referer": cfg["shop"],
                "User-Agent": USER_AGENT}
     r = requests.get(cfg["url"], headers=headers, params=params, timeout=20)
-    if r.status_code != 200:  # closed day or outside the season → error page
+    if not_ok(r):  # closed day or outside the season → error page
         return None
     total = r.json().get("total")
     return total / 100 if total else None  # Rappen → CHF
@@ -323,7 +348,7 @@ def fetch_zermatt_day(session, cfg, day):
     """Adult price (CHF) for one day, International pass without extra insurance; None if not sold."""
     params = {"ticketId": cfg["ticket_id"], "selectedDateStart": f"{day}T00:00:00"}
     r = session.get(cfg["url"], params=params, timeout=20)
-    if r.status_code != 200:
+    if not_ok(r):
         return None
 
     for conf in r.json().get("priceConfigurations", []):
@@ -367,7 +392,7 @@ def fetch_peaksolution_day(cfg, day):
                "User-Agent": USER_AGENT}
     body = {"date": day, "region": cfg["region"], "duration": "DR1"}  # DR1 = 1 day
     r = requests.post(url, headers=headers, json=body, timeout=20)
-    if r.status_code != 200:
+    if not_ok(r):
         return None
 
     for offer in r.json():  # empty list = no ticket that day
@@ -410,7 +435,7 @@ def fetch_deskline_day(cfg, day):
                "referer": cfg["shop"] + "/",
                "User-Agent": USER_AGENT}
     r = requests.get(url, headers=headers, params=params, timeout=20)
-    if r.status_code != 200:
+    if not_ok(r):
         return None
 
     for block in r.json().get("axessData") or []:
@@ -528,7 +553,7 @@ def fetch_davos_day(session, cfg, day):
     params = {"ajax": 1, "step": 4, "days": 1, "tickettype": 1,  # step 4 = "Who", 1 day, full day
               "regions": cfg["region"], "datepicker-day": f"{day}T00:00:00"}
     r = session.get(cfg["url"], params=params, timeout=20)
-    if r.status_code != 200:
+    if not_ok(r):
         return None
     try:  # the shop answers with JSON {"success": ..., "html": "<page part>"}
         html = r.json()["html"]
@@ -559,11 +584,6 @@ def scrape_davos(cfg):
         price = fetch_davos_day(session, cfg, day)
         if price is not None:
             rows.append({"date": day, "price": price})
-        elif day == "2027-01-13":  # a normal season day without a price → show what the server sent
-            r = session.get(cfg["url"], params={**base, "step": 4, "regions": cfg["region"],
-                                                "datepicker-day": f"{day}T00:00:00"}, timeout=20)
-            text = re.sub(r"<[^>]+>|\s+", " ", r.text)[:400]  # page text without HTML tags
-            print(f"  debug {cfg['region']} {day}: status {r.status_code}, {text!r}")
         time.sleep(1)  # politeness: ~150 requests per area → about 3 minutes
     return pd.DataFrame(rows, columns=["date", "price"])
 
@@ -644,7 +664,7 @@ def check_prices(df):
 def write_log(ok, failed, fallback=()):
     """Append one row per resort to the log file and print a summary line."""
     now = pd.Timestamp.now(tz="Europe/Zurich").strftime("%Y-%m-%d %H:%M")
-    rows = ([{"run_at": now, "resort_id": rid, "status": "ok", "days": n, "error": ""} for rid, n in ok] +
+    rows = ([{"run_at": now, "resort_id": rid, "status": "ok", "days": n, "error": note} for rid, n, note in ok] +
             [{"run_at": now, "resort_id": rid, "status": "fallback", "days": n, "error": err}
              for rid, n, err in fallback] +
             [{"run_at": now, "resort_id": rid, "status": "failed", "days": 0, "error": err} for rid, err in failed])
@@ -690,13 +710,14 @@ def main():
     frames, failed, ok, fallback = [], [], [], []
     for rid in selected:
         cfg = RESORTS[rid]
+        STATUS_SEEN.clear()  # count the non-200 answers of this resort only
         try:
             df = scrape_resort(rid, cfg)
             source = cfg["parser"]
-            ok.append((rid, len(df)))
+            ok.append((rid, len(df), status_note()))  # note: '' or e.g. 'non-200 answers: 404 × 35'
             print(f"{rid}: {len(df)} days")
         except Exception as e:
-            error = f"{type(e).__name__}: {e}"
+            error = " | ".join(filter(None, [f"{type(e).__name__}: {e}", status_note()]))
             if "fallback" not in cfg:  # no fallback → skip this resort, keep the others
                 failed.append((rid, error))
                 print(f"{rid}: FAILED ({error})")
@@ -731,7 +752,7 @@ def main():
     print(f"Saved {len(new)} rows to {OUT}")
 
     write_log(ok, failed, fallback)
-    return 1 if failed else 0  # exit code: o = all resorts ok, 1 = at least one failed
+    return 1 if failed else 0  # exit code: 0 = all resorts ok, 1 = at least one failed
 
 
 if __name__ == "__main__":

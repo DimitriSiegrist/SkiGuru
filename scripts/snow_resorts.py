@@ -1,5 +1,5 @@
 """Match each resort to its nearest snow station and compute expected snow per day
-(fallback until Dimi's snow forecast exists: historical values for each calendar day).
+(historical values for each calendar day, not a forecast).
 
 Writes data_clean/resort_stations.csv and data_clean/snow_expected.csv
 Run from the repo root:  python scripts/snow_resorts.py
@@ -93,7 +93,7 @@ def main():
             "HN3_exp": exp["HN3_exp"].round(1).values,
             "x_snow_depth": np.minimum(exp["HS_exp"].values / HS_CAP, 1).round(2),
             "x_new_snow": np.minimum(exp["HN3_exp"].values / HN_CAP, 1).round(2),
-            "source": "historical median/mean (fallback)",
+            "source": "historical median/mean",
         }))
 
     pd.DataFrame(match_rows).to_csv(OUT_STATIONS, index=False)

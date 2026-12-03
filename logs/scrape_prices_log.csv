@@ -77,3 +77,4 @@ run_at,resort_id,status,days,error
 2026-12-03 01:56,hoch_ybrig,ok,110,
 2026-12-03 01:56,grimentz_zinal,fallback,115,ValueError: only 0 days (minimum 30)
 2026-12-03 01:56,engelberg_titlis,failed,0,"TypeError: Cannot convert tz-naive timestamps, use tz_localize to localize"
+2026-12-03 08:43,engelberg_titlis,ok,149,

@@ -66,6 +66,14 @@ def merge_tables(data):
     # snow covers all 151 days (1 Dec–30 Apr); days without a price (resort closed) keep price = NaN
     daily = snow.merge(prices, on=["resort_id", "date"], how="left", validate="1:1")
 
+    # every resort of resorts.csv must also be in the train, car and snow file: the merges below would
+    # otherwise drop it from the app (or leave it without dates) without any message
+    files = {"train": "travel_train.csv", "car": "travel_car.csv", "snow": "snow_expected.csv"}
+    for name, file in files.items():
+        missing = sorted(set(data["attrs"]["resort_id"]) - set(data[name]["resort_id"]))
+        if missing:
+            raise ValueError(f"{', '.join(missing)} missing in data_clean/{file} (run its script in scripts/ again)")
+
     train = data["train"][["resort_id", "t_round_min", "fare_full_return", "fare_halbtax_return"]]
     car = data["car"][["resort_id", "t_round_min", "k_car", "extra_chf_return",
                        "car_train_chf_mon_thu", "car_train_chf_fri_sun"]]
@@ -83,8 +91,9 @@ def scaled_attributes(df, level="intermediate"):
     snow_expected.csv, difficulty = share of piste km at the user's level."""
     x = pd.DataFrame({k: scale(df[k], *RANGES[k]) for k in RANGES}, index=df.index)
     x["difficulty"] = scale(df[LEVEL_KM[level]] / df["piste_km"], *LEVEL_RANGES[level])
-    x["x_snow_depth"] = df["x_snow_depth"]
-    x["x_new_snow"] = df["x_new_snow"]
+    # missing snow value → 0.5 (neutral), the same rule as scale() uses for the other attributes
+    x["x_snow_depth"] = df["x_snow_depth"].fillna(0.5)
+    x["x_new_snow"] = df["x_new_snow"].fillna(0.5)
     return x
 
 
