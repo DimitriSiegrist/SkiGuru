@@ -9981,28 +9981,177 @@ hoch_ybrig,Hoch-Ybrig,2027-03-26,62.0,tariff,2026-11-25,121
 hoch_ybrig,Hoch-Ybrig,2027-03-27,62.0,tariff,2026-11-25,122
 hoch_ybrig,Hoch-Ybrig,2027-03-28,62.0,tariff,2026-11-25,123
 hoch_ybrig,Hoch-Ybrig,2027-03-29,62.0,tariff,2026-11-25,124
-flims_laax_falera,Flims Laax Falera,2026-12-05,67.5,pricenow,2026-12-03,2
-flims_laax_falera,Flims Laax Falera,2026-12-06,67.5,pricenow,2026-12-03,3
-flims_laax_falera,Flims Laax Falera,2026-12-07,62.5,pricenow,2026-12-03,4
-flims_laax_falera,Flims Laax Falera,2026-12-08,64.0,pricenow,2026-12-03,5
-flims_laax_falera,Flims Laax Falera,2026-12-09,60.5,pricenow,2026-12-03,6
-flims_laax_falera,Flims Laax Falera,2026-12-10,59.5,pricenow,2026-12-03,7
-flims_laax_falera,Flims Laax Falera,2026-12-11,58.5,pricenow,2026-12-03,8
-flims_laax_falera,Flims Laax Falera,2026-12-12,68.5,pricenow,2026-12-03,9
-flims_laax_falera,Flims Laax Falera,2026-12-13,66.5,pricenow,2026-12-03,10
-flims_laax_falera,Flims Laax Falera,2026-12-14,57.5,pricenow,2026-12-03,11
-flims_laax_falera,Flims Laax Falera,2026-12-15,56.5,pricenow,2026-12-03,12
-flims_laax_falera,Flims Laax Falera,2026-12-16,56.5,pricenow,2026-12-03,13
-flims_laax_falera,Flims Laax Falera,2026-12-17,58.0,pricenow,2026-12-03,14
+engelberg_titlis,Engelberg-Titlis,2026-12-03,69.0,pricenow,2026-12-03,0
+engelberg_titlis,Engelberg-Titlis,2026-12-04,71.5,pricenow,2026-12-03,1
+engelberg_titlis,Engelberg-Titlis,2026-12-05,76.5,pricenow,2026-12-03,2
+engelberg_titlis,Engelberg-Titlis,2026-12-06,75.5,pricenow,2026-12-03,3
+engelberg_titlis,Engelberg-Titlis,2026-12-07,64.5,pricenow,2026-12-03,4
+engelberg_titlis,Engelberg-Titlis,2026-12-08,65.5,pricenow,2026-12-03,5
+engelberg_titlis,Engelberg-Titlis,2026-12-09,60.5,pricenow,2026-12-03,6
+engelberg_titlis,Engelberg-Titlis,2026-12-10,59.5,pricenow,2026-12-03,7
+engelberg_titlis,Engelberg-Titlis,2026-12-11,60.0,pricenow,2026-12-03,8
+engelberg_titlis,Engelberg-Titlis,2026-12-12,67.5,pricenow,2026-12-03,9
+engelberg_titlis,Engelberg-Titlis,2026-12-13,66.5,pricenow,2026-12-03,10
+engelberg_titlis,Engelberg-Titlis,2026-12-14,61.5,pricenow,2026-12-03,11
+engelberg_titlis,Engelberg-Titlis,2026-12-15,60.0,pricenow,2026-12-03,12
+engelberg_titlis,Engelberg-Titlis,2026-12-16,59.5,pricenow,2026-12-03,13
+engelberg_titlis,Engelberg-Titlis,2026-12-17,58.0,pricenow,2026-12-03,14
+engelberg_titlis,Engelberg-Titlis,2026-12-18,58.5,pricenow,2026-12-03,15
+engelberg_titlis,Engelberg-Titlis,2026-12-19,65.5,pricenow,2026-12-03,16
+engelberg_titlis,Engelberg-Titlis,2026-12-20,66.0,pricenow,2026-12-03,17
+engelberg_titlis,Engelberg-Titlis,2026-12-21,67.0,pricenow,2026-12-03,18
+engelberg_titlis,Engelberg-Titlis,2026-12-22,66.5,pricenow,2026-12-03,19
+engelberg_titlis,Engelberg-Titlis,2026-12-23,64.5,pricenow,2026-12-03,20
+engelberg_titlis,Engelberg-Titlis,2026-12-24,63.0,pricenow,2026-12-03,21
+engelberg_titlis,Engelberg-Titlis,2026-12-25,64.0,pricenow,2026-12-03,22
+engelberg_titlis,Engelberg-Titlis,2026-12-26,64.5,pricenow,2026-12-03,23
+engelberg_titlis,Engelberg-Titlis,2026-12-27,68.0,pricenow,2026-12-03,24
+engelberg_titlis,Engelberg-Titlis,2026-12-28,70.0,pricenow,2026-12-03,25
+engelberg_titlis,Engelberg-Titlis,2026-12-29,71.5,pricenow,2026-12-03,26
+engelberg_titlis,Engelberg-Titlis,2026-12-30,71.5,pricenow,2026-12-03,27
+engelberg_titlis,Engelberg-Titlis,2026-12-31,70.5,pricenow,2026-12-03,28
+engelberg_titlis,Engelberg-Titlis,2027-01-01,68.5,pricenow,2026-12-03,29
+engelberg_titlis,Engelberg-Titlis,2027-01-02,68.5,pricenow,2026-12-03,30
+engelberg_titlis,Engelberg-Titlis,2027-01-03,67.5,pricenow,2026-12-03,31
+engelberg_titlis,Engelberg-Titlis,2027-01-04,65.5,pricenow,2026-12-03,32
+engelberg_titlis,Engelberg-Titlis,2027-01-05,65.0,pricenow,2026-12-03,33
+engelberg_titlis,Engelberg-Titlis,2027-01-06,65.0,pricenow,2026-12-03,34
+engelberg_titlis,Engelberg-Titlis,2027-01-07,63.5,pricenow,2026-12-03,35
+engelberg_titlis,Engelberg-Titlis,2027-01-08,64.0,pricenow,2026-12-03,36
+engelberg_titlis,Engelberg-Titlis,2027-01-09,64.0,pricenow,2026-12-03,37
+engelberg_titlis,Engelberg-Titlis,2027-01-10,62.5,pricenow,2026-12-03,38
+engelberg_titlis,Engelberg-Titlis,2027-01-11,55.5,pricenow,2026-12-03,39
+engelberg_titlis,Engelberg-Titlis,2027-01-12,56.0,pricenow,2026-12-03,40
+engelberg_titlis,Engelberg-Titlis,2027-01-13,55.0,pricenow,2026-12-03,41
+engelberg_titlis,Engelberg-Titlis,2027-01-14,55.5,pricenow,2026-12-03,42
+engelberg_titlis,Engelberg-Titlis,2027-01-15,60.0,pricenow,2026-12-03,43
+engelberg_titlis,Engelberg-Titlis,2027-01-16,66.0,pricenow,2026-12-03,44
+engelberg_titlis,Engelberg-Titlis,2027-01-17,65.0,pricenow,2026-12-03,45
+engelberg_titlis,Engelberg-Titlis,2027-01-18,57.5,pricenow,2026-12-03,46
+engelberg_titlis,Engelberg-Titlis,2027-01-19,57.5,pricenow,2026-12-03,47
+engelberg_titlis,Engelberg-Titlis,2027-01-20,57.0,pricenow,2026-12-03,48
+engelberg_titlis,Engelberg-Titlis,2027-01-21,57.5,pricenow,2026-12-03,49
+engelberg_titlis,Engelberg-Titlis,2027-01-22,60.5,pricenow,2026-12-03,50
+engelberg_titlis,Engelberg-Titlis,2027-01-23,66.0,pricenow,2026-12-03,51
+engelberg_titlis,Engelberg-Titlis,2027-01-24,65.0,pricenow,2026-12-03,52
+engelberg_titlis,Engelberg-Titlis,2027-01-25,59.5,pricenow,2026-12-03,53
+engelberg_titlis,Engelberg-Titlis,2027-01-26,58.0,pricenow,2026-12-03,54
+engelberg_titlis,Engelberg-Titlis,2027-01-27,57.5,pricenow,2026-12-03,55
+engelberg_titlis,Engelberg-Titlis,2027-01-28,59.5,pricenow,2026-12-03,56
+engelberg_titlis,Engelberg-Titlis,2027-01-29,61.5,pricenow,2026-12-03,57
+engelberg_titlis,Engelberg-Titlis,2027-01-30,65.0,pricenow,2026-12-03,58
+engelberg_titlis,Engelberg-Titlis,2027-01-31,65.5,pricenow,2026-12-03,59
+engelberg_titlis,Engelberg-Titlis,2027-02-01,63.5,pricenow,2026-12-03,60
+engelberg_titlis,Engelberg-Titlis,2027-02-02,63.5,pricenow,2026-12-03,61
+engelberg_titlis,Engelberg-Titlis,2027-02-03,63.5,pricenow,2026-12-03,62
+engelberg_titlis,Engelberg-Titlis,2027-02-04,64.0,pricenow,2026-12-03,63
+engelberg_titlis,Engelberg-Titlis,2027-02-05,65.0,pricenow,2026-12-03,64
+engelberg_titlis,Engelberg-Titlis,2027-02-06,66.5,pricenow,2026-12-03,65
+engelberg_titlis,Engelberg-Titlis,2027-02-07,67.0,pricenow,2026-12-03,66
+engelberg_titlis,Engelberg-Titlis,2027-02-08,66.0,pricenow,2026-12-03,67
+engelberg_titlis,Engelberg-Titlis,2027-02-09,66.0,pricenow,2026-12-03,68
+engelberg_titlis,Engelberg-Titlis,2027-02-10,66.0,pricenow,2026-12-03,69
+engelberg_titlis,Engelberg-Titlis,2027-02-11,66.5,pricenow,2026-12-03,70
+engelberg_titlis,Engelberg-Titlis,2027-02-12,66.5,pricenow,2026-12-03,71
+engelberg_titlis,Engelberg-Titlis,2027-02-13,67.0,pricenow,2026-12-03,72
+engelberg_titlis,Engelberg-Titlis,2027-02-14,68.5,pricenow,2026-12-03,73
+engelberg_titlis,Engelberg-Titlis,2027-02-15,65.0,pricenow,2026-12-03,74
+engelberg_titlis,Engelberg-Titlis,2027-02-16,64.5,pricenow,2026-12-03,75
+engelberg_titlis,Engelberg-Titlis,2027-02-17,64.5,pricenow,2026-12-03,76
+engelberg_titlis,Engelberg-Titlis,2027-02-18,64.5,pricenow,2026-12-03,77
+engelberg_titlis,Engelberg-Titlis,2027-02-19,65.5,pricenow,2026-12-03,78
+engelberg_titlis,Engelberg-Titlis,2027-02-20,67.0,pricenow,2026-12-03,79
+engelberg_titlis,Engelberg-Titlis,2027-02-21,67.5,pricenow,2026-12-03,80
+engelberg_titlis,Engelberg-Titlis,2027-02-22,64.5,pricenow,2026-12-03,81
+engelberg_titlis,Engelberg-Titlis,2027-02-23,64.5,pricenow,2026-12-03,82
+engelberg_titlis,Engelberg-Titlis,2027-02-24,64.5,pricenow,2026-12-03,83
+engelberg_titlis,Engelberg-Titlis,2027-02-25,64.5,pricenow,2026-12-03,84
+engelberg_titlis,Engelberg-Titlis,2027-02-26,64.5,pricenow,2026-12-03,85
+engelberg_titlis,Engelberg-Titlis,2027-02-27,67.0,pricenow,2026-12-03,86
+engelberg_titlis,Engelberg-Titlis,2027-02-28,63.5,pricenow,2026-12-03,87
+engelberg_titlis,Engelberg-Titlis,2027-03-01,61.0,pricenow,2026-12-03,88
+engelberg_titlis,Engelberg-Titlis,2027-03-02,61.5,pricenow,2026-12-03,89
+engelberg_titlis,Engelberg-Titlis,2027-03-03,61.5,pricenow,2026-12-03,90
+engelberg_titlis,Engelberg-Titlis,2027-03-04,62.0,pricenow,2026-12-03,91
+engelberg_titlis,Engelberg-Titlis,2027-03-05,62.5,pricenow,2026-12-03,92
+engelberg_titlis,Engelberg-Titlis,2027-03-06,65.5,pricenow,2026-12-03,93
+engelberg_titlis,Engelberg-Titlis,2027-03-07,64.0,pricenow,2026-12-03,94
+engelberg_titlis,Engelberg-Titlis,2027-03-08,60.0,pricenow,2026-12-03,95
+engelberg_titlis,Engelberg-Titlis,2027-03-09,59.0,pricenow,2026-12-03,96
+engelberg_titlis,Engelberg-Titlis,2027-03-10,57.5,pricenow,2026-12-03,97
+engelberg_titlis,Engelberg-Titlis,2027-03-11,58.0,pricenow,2026-12-03,98
+engelberg_titlis,Engelberg-Titlis,2027-03-12,60.5,pricenow,2026-12-03,99
+engelberg_titlis,Engelberg-Titlis,2027-03-13,63.0,pricenow,2026-12-03,100
+engelberg_titlis,Engelberg-Titlis,2027-03-14,61.0,pricenow,2026-12-03,101
+engelberg_titlis,Engelberg-Titlis,2027-03-15,55.0,pricenow,2026-12-03,102
+engelberg_titlis,Engelberg-Titlis,2027-03-16,55.0,pricenow,2026-12-03,103
+engelberg_titlis,Engelberg-Titlis,2027-03-17,55.5,pricenow,2026-12-03,104
+engelberg_titlis,Engelberg-Titlis,2027-03-18,55.5,pricenow,2026-12-03,105
+engelberg_titlis,Engelberg-Titlis,2027-03-19,59.0,pricenow,2026-12-03,106
+engelberg_titlis,Engelberg-Titlis,2027-03-20,62.0,pricenow,2026-12-03,107
+engelberg_titlis,Engelberg-Titlis,2027-03-21,61.5,pricenow,2026-12-03,108
+engelberg_titlis,Engelberg-Titlis,2027-03-22,57.5,pricenow,2026-12-03,109
+engelberg_titlis,Engelberg-Titlis,2027-03-23,58.0,pricenow,2026-12-03,110
+engelberg_titlis,Engelberg-Titlis,2027-03-24,58.0,pricenow,2026-12-03,111
+engelberg_titlis,Engelberg-Titlis,2027-03-25,58.0,pricenow,2026-12-03,112
+engelberg_titlis,Engelberg-Titlis,2027-03-26,61.0,pricenow,2026-12-03,113
+engelberg_titlis,Engelberg-Titlis,2027-03-27,62.0,pricenow,2026-12-03,114
+engelberg_titlis,Engelberg-Titlis,2027-03-28,61.5,pricenow,2026-12-03,115
+engelberg_titlis,Engelberg-Titlis,2027-03-29,60.0,pricenow,2026-12-03,116
+engelberg_titlis,Engelberg-Titlis,2027-03-30,56.5,pricenow,2026-12-03,117
+engelberg_titlis,Engelberg-Titlis,2027-03-31,55.5,pricenow,2026-12-03,118
+engelberg_titlis,Engelberg-Titlis,2027-04-01,56.0,pricenow,2026-12-03,119
+engelberg_titlis,Engelberg-Titlis,2027-04-02,57.0,pricenow,2026-12-03,120
+engelberg_titlis,Engelberg-Titlis,2027-04-03,59.0,pricenow,2026-12-03,121
+engelberg_titlis,Engelberg-Titlis,2027-04-04,58.5,pricenow,2026-12-03,122
+engelberg_titlis,Engelberg-Titlis,2027-04-05,55.0,pricenow,2026-12-03,123
+engelberg_titlis,Engelberg-Titlis,2027-04-06,54.5,pricenow,2026-12-03,124
+engelberg_titlis,Engelberg-Titlis,2027-04-07,54.0,pricenow,2026-12-03,125
+engelberg_titlis,Engelberg-Titlis,2027-04-08,54.0,pricenow,2026-12-03,126
+engelberg_titlis,Engelberg-Titlis,2027-04-09,54.5,pricenow,2026-12-03,127
+engelberg_titlis,Engelberg-Titlis,2027-04-10,57.0,pricenow,2026-12-03,128
+engelberg_titlis,Engelberg-Titlis,2027-04-11,55.5,pricenow,2026-12-03,129
+engelberg_titlis,Engelberg-Titlis,2027-04-12,52.5,pricenow,2026-12-03,130
+engelberg_titlis,Engelberg-Titlis,2027-04-13,52.0,pricenow,2026-12-03,131
+engelberg_titlis,Engelberg-Titlis,2027-04-14,51.5,pricenow,2026-12-03,132
+engelberg_titlis,Engelberg-Titlis,2027-04-15,52.0,pricenow,2026-12-03,133
+engelberg_titlis,Engelberg-Titlis,2027-04-16,52.5,pricenow,2026-12-03,134
+engelberg_titlis,Engelberg-Titlis,2027-04-17,54.0,pricenow,2026-12-03,135
+engelberg_titlis,Engelberg-Titlis,2027-04-18,53.0,pricenow,2026-12-03,136
+engelberg_titlis,Engelberg-Titlis,2027-04-19,51.0,pricenow,2026-12-03,137
+engelberg_titlis,Engelberg-Titlis,2027-04-20,51.0,pricenow,2026-12-03,138
+engelberg_titlis,Engelberg-Titlis,2027-04-21,51.0,pricenow,2026-12-03,139
+engelberg_titlis,Engelberg-Titlis,2027-04-22,51.0,pricenow,2026-12-03,140
+engelberg_titlis,Engelberg-Titlis,2027-04-23,51.0,pricenow,2026-12-03,141
+engelberg_titlis,Engelberg-Titlis,2027-04-24,52.0,pricenow,2026-12-03,142
+engelberg_titlis,Engelberg-Titlis,2027-04-25,51.5,pricenow,2026-12-03,143
+engelberg_titlis,Engelberg-Titlis,2027-04-26,51.0,pricenow,2026-12-03,144
+engelberg_titlis,Engelberg-Titlis,2027-04-27,51.0,pricenow,2026-12-03,145
+engelberg_titlis,Engelberg-Titlis,2027-04-28,51.0,pricenow,2026-12-03,146
+engelberg_titlis,Engelberg-Titlis,2027-04-29,51.0,pricenow,2026-12-03,147
+engelberg_titlis,Engelberg-Titlis,2027-04-30,51.0,pricenow,2026-12-03,148
+flims_laax_falera,Flims Laax Falera,2026-12-05,72.0,pricenow,2026-12-03,2
+flims_laax_falera,Flims Laax Falera,2026-12-06,69.5,pricenow,2026-12-03,3
+flims_laax_falera,Flims Laax Falera,2026-12-07,63.5,pricenow,2026-12-03,4
+flims_laax_falera,Flims Laax Falera,2026-12-08,65.0,pricenow,2026-12-03,5
+flims_laax_falera,Flims Laax Falera,2026-12-09,61.5,pricenow,2026-12-03,6
+flims_laax_falera,Flims Laax Falera,2026-12-10,60.5,pricenow,2026-12-03,7
+flims_laax_falera,Flims Laax Falera,2026-12-11,59.5,pricenow,2026-12-03,8
+flims_laax_falera,Flims Laax Falera,2026-12-12,69.0,pricenow,2026-12-03,9
+flims_laax_falera,Flims Laax Falera,2026-12-13,67.0,pricenow,2026-12-03,10
+flims_laax_falera,Flims Laax Falera,2026-12-14,58.0,pricenow,2026-12-03,11
+flims_laax_falera,Flims Laax Falera,2026-12-15,57.0,pricenow,2026-12-03,12
+flims_laax_falera,Flims Laax Falera,2026-12-16,57.0,pricenow,2026-12-03,13
+flims_laax_falera,Flims Laax Falera,2026-12-17,58.5,pricenow,2026-12-03,14
 flims_laax_falera,Flims Laax Falera,2026-12-18,61.0,pricenow,2026-12-03,15
 flims_laax_falera,Flims Laax Falera,2026-12-19,71.5,pricenow,2026-12-03,16
 flims_laax_falera,Flims Laax Falera,2026-12-20,78.0,pricenow,2026-12-03,17
 flims_laax_falera,Flims Laax Falera,2026-12-21,78.5,pricenow,2026-12-03,18
 flims_laax_falera,Flims Laax Falera,2026-12-22,79.0,pricenow,2026-12-03,19
 flims_laax_falera,Flims Laax Falera,2026-12-23,77.5,pricenow,2026-12-03,20
-flims_laax_falera,Flims Laax Falera,2026-12-24,78.5,pricenow,2026-12-03,21
+flims_laax_falera,Flims Laax Falera,2026-12-24,79.0,pricenow,2026-12-03,21
 flims_laax_falera,Flims Laax Falera,2026-12-25,78.5,pricenow,2026-12-03,22
-flims_laax_falera,Flims Laax Falera,2026-12-26,81.0,pricenow,2026-12-03,23
+flims_laax_falera,Flims Laax Falera,2026-12-26,81.5,pricenow,2026-12-03,23
 flims_laax_falera,Flims Laax Falera,2026-12-27,87.5,pricenow,2026-12-03,24
 flims_laax_falera,Flims Laax Falera,2026-12-28,92.0,pricenow,2026-12-03,25
 flims_laax_falera,Flims Laax Falera,2026-12-29,93.5,pricenow,2026-12-03,26
@@ -10010,7 +10159,7 @@ flims_laax_falera,Flims Laax Falera,2026-12-30,95.0,pricenow,2026-12-03,27
 flims_laax_falera,Flims Laax Falera,2026-12-31,97.0,pricenow,2026-12-03,28
 flims_laax_falera,Flims Laax Falera,2027-01-01,93.0,pricenow,2026-12-03,29
 flims_laax_falera,Flims Laax Falera,2027-01-02,85.5,pricenow,2026-12-03,30
-flims_laax_falera,Flims Laax Falera,2027-01-03,81.0,pricenow,2026-12-03,31
+flims_laax_falera,Flims Laax Falera,2027-01-03,81.5,pricenow,2026-12-03,31
 flims_laax_falera,Flims Laax Falera,2027-01-04,83.0,pricenow,2026-12-03,32
 flims_laax_falera,Flims Laax Falera,2027-01-05,81.0,pricenow,2026-12-03,33
 flims_laax_falera,Flims Laax Falera,2027-01-06,79.5,pricenow,2026-12-03,34
@@ -10021,7 +10170,7 @@ flims_laax_falera,Flims Laax Falera,2027-01-10,68.5,pricenow,2026-12-03,38
 flims_laax_falera,Flims Laax Falera,2027-01-11,62.0,pricenow,2026-12-03,39
 flims_laax_falera,Flims Laax Falera,2027-01-12,62.0,pricenow,2026-12-03,40
 flims_laax_falera,Flims Laax Falera,2027-01-13,63.5,pricenow,2026-12-03,41
-flims_laax_falera,Flims Laax Falera,2027-01-14,63.5,pricenow,2026-12-03,42
+flims_laax_falera,Flims Laax Falera,2027-01-14,64.0,pricenow,2026-12-03,42
 flims_laax_falera,Flims Laax Falera,2027-01-15,68.0,pricenow,2026-12-03,43
 flims_laax_falera,Flims Laax Falera,2027-01-16,86.0,pricenow,2026-12-03,44
 flims_laax_falera,Flims Laax Falera,2027-01-17,76.0,pricenow,2026-12-03,45
@@ -10038,7 +10187,7 @@ flims_laax_falera,Flims Laax Falera,2027-01-27,69.0,pricenow,2026-12-03,55
 flims_laax_falera,Flims Laax Falera,2027-01-28,72.0,pricenow,2026-12-03,56
 flims_laax_falera,Flims Laax Falera,2027-01-29,78.5,pricenow,2026-12-03,57
 flims_laax_falera,Flims Laax Falera,2027-01-30,86.5,pricenow,2026-12-03,58
-flims_laax_falera,Flims Laax Falera,2027-01-31,82.5,pricenow,2026-12-03,59
+flims_laax_falera,Flims Laax Falera,2027-01-31,83.0,pricenow,2026-12-03,59
 flims_laax_falera,Flims Laax Falera,2027-02-01,77.5,pricenow,2026-12-03,60
 flims_laax_falera,Flims Laax Falera,2027-02-02,77.5,pricenow,2026-12-03,61
 flims_laax_falera,Flims Laax Falera,2027-02-03,77.0,pricenow,2026-12-03,62
@@ -10109,15 +10258,15 @@ flims_laax_falera,Flims Laax Falera,2027-04-08,57.0,pricenow,2026-12-03,126
 flims_laax_falera,Flims Laax Falera,2027-04-09,58.0,pricenow,2026-12-03,127
 flims_laax_falera,Flims Laax Falera,2027-04-10,61.0,pricenow,2026-12-03,128
 flims_laax_falera,Flims Laax Falera,2027-04-11,59.0,pricenow,2026-12-03,129
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-05,58.0,pricenow,2026-12-03,2
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-06,62.5,pricenow,2026-12-03,3
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-12,56.5,pricenow,2026-12-03,9
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-13,56.0,pricenow,2026-12-03,10
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-05,63.5,pricenow,2026-12-03,2
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-06,63.5,pricenow,2026-12-03,3
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-12,57.0,pricenow,2026-12-03,9
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-13,56.5,pricenow,2026-12-03,10
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-19,54.0,pricenow,2026-12-03,16
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-20,54.0,pricenow,2026-12-03,17
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-21,53.0,pricenow,2026-12-03,18
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-22,53.0,pricenow,2026-12-03,19
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-23,52.5,pricenow,2026-12-03,20
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-20,54.5,pricenow,2026-12-03,17
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-21,53.5,pricenow,2026-12-03,18
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-22,53.5,pricenow,2026-12-03,19
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-23,53.0,pricenow,2026-12-03,20
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-24,53.5,pricenow,2026-12-03,21
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-25,54.0,pricenow,2026-12-03,22
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-26,54.5,pricenow,2026-12-03,23
@@ -10128,11 +10277,11 @@ toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-30,58.0,pricenow,2026-12
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2026-12-31,57.0,pricenow,2026-12-03,28
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-01,57.0,pricenow,2026-12-03,29
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-02,57.0,pricenow,2026-12-03,30
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-03,56.5,pricenow,2026-12-03,31
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-04,49.5,pricenow,2026-12-03,32
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-03,57.0,pricenow,2026-12-03,31
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-04,50.0,pricenow,2026-12-03,32
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-05,51.5,pricenow,2026-12-03,33
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-06,52.0,pricenow,2026-12-03,34
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-07,47.5,pricenow,2026-12-03,35
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-07,48.0,pricenow,2026-12-03,35
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-08,47.5,pricenow,2026-12-03,36
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-09,53.0,pricenow,2026-12-03,37
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-01-10,53.5,pricenow,2026-12-03,38
@@ -10178,7 +10327,7 @@ toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-18,55.5,pricenow,2026-12
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-19,55.5,pricenow,2026-12-03,78
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-20,57.0,pricenow,2026-12-03,79
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-21,57.0,pricenow,2026-12-03,80
-toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-22,54.5,pricenow,2026-12-03,81
+toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-22,55.5,pricenow,2026-12-03,81
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-23,55.0,pricenow,2026-12-03,82
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-24,55.0,pricenow,2026-12-03,83
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-02-25,54.5,pricenow,2026-12-03,84
@@ -10221,19 +10370,19 @@ toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-04-02,46.0,pricenow,2026-12
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-04-03,48.0,pricenow,2026-12-03,121
 toggenburg_chaeserrugg,Toggenburg (Chäserrugg),2027-04-04,45.5,pricenow,2026-12-03,122
 adelboden_lenk,Adelboden-Lenk,2026-12-05,73.0,adelboden,2026-12-03,2
-adelboden_lenk,Adelboden-Lenk,2026-12-06,66.0,adelboden,2026-12-03,3
-adelboden_lenk,Adelboden-Lenk,2026-12-07,62.0,adelboden,2026-12-03,4
-adelboden_lenk,Adelboden-Lenk,2026-12-08,61.0,adelboden,2026-12-03,5
-adelboden_lenk,Adelboden-Lenk,2026-12-09,60.0,adelboden,2026-12-03,6
-adelboden_lenk,Adelboden-Lenk,2026-12-10,59.0,adelboden,2026-12-03,7
+adelboden_lenk,Adelboden-Lenk,2026-12-06,68.0,adelboden,2026-12-03,3
+adelboden_lenk,Adelboden-Lenk,2026-12-07,64.0,adelboden,2026-12-03,4
+adelboden_lenk,Adelboden-Lenk,2026-12-08,62.0,adelboden,2026-12-03,5
+adelboden_lenk,Adelboden-Lenk,2026-12-09,61.0,adelboden,2026-12-03,6
+adelboden_lenk,Adelboden-Lenk,2026-12-10,60.0,adelboden,2026-12-03,7
 adelboden_lenk,Adelboden-Lenk,2026-12-11,59.0,adelboden,2026-12-03,8
-adelboden_lenk,Adelboden-Lenk,2026-12-12,60.0,adelboden,2026-12-03,9
+adelboden_lenk,Adelboden-Lenk,2026-12-12,61.0,adelboden,2026-12-03,9
 adelboden_lenk,Adelboden-Lenk,2026-12-13,60.0,adelboden,2026-12-03,10
 adelboden_lenk,Adelboden-Lenk,2026-12-14,57.0,adelboden,2026-12-03,11
-adelboden_lenk,Adelboden-Lenk,2026-12-15,56.0,adelboden,2026-12-03,12
+adelboden_lenk,Adelboden-Lenk,2026-12-15,57.0,adelboden,2026-12-03,12
 adelboden_lenk,Adelboden-Lenk,2026-12-16,56.0,adelboden,2026-12-03,13
 adelboden_lenk,Adelboden-Lenk,2026-12-17,56.0,adelboden,2026-12-03,14
-adelboden_lenk,Adelboden-Lenk,2026-12-18,55.0,adelboden,2026-12-03,15
+adelboden_lenk,Adelboden-Lenk,2026-12-18,56.0,adelboden,2026-12-03,15
 adelboden_lenk,Adelboden-Lenk,2026-12-19,64.0,adelboden,2026-12-03,16
 adelboden_lenk,Adelboden-Lenk,2026-12-20,66.0,adelboden,2026-12-03,17
 adelboden_lenk,Adelboden-Lenk,2026-12-21,69.0,adelboden,2026-12-03,18
@@ -10242,7 +10391,7 @@ adelboden_lenk,Adelboden-Lenk,2026-12-23,68.0,adelboden,2026-12-03,20
 adelboden_lenk,Adelboden-Lenk,2026-12-24,65.0,adelboden,2026-12-03,21
 adelboden_lenk,Adelboden-Lenk,2026-12-25,65.0,adelboden,2026-12-03,22
 adelboden_lenk,Adelboden-Lenk,2026-12-26,67.0,adelboden,2026-12-03,23
-adelboden_lenk,Adelboden-Lenk,2026-12-27,70.0,adelboden,2026-12-03,24
+adelboden_lenk,Adelboden-Lenk,2026-12-27,71.0,adelboden,2026-12-03,24
 adelboden_lenk,Adelboden-Lenk,2026-12-28,73.0,adelboden,2026-12-03,25
 adelboden_lenk,Adelboden-Lenk,2026-12-29,73.0,adelboden,2026-12-03,26
 adelboden_lenk,Adelboden-Lenk,2026-12-30,73.0,adelboden,2026-12-03,27
@@ -10251,12 +10400,12 @@ adelboden_lenk,Adelboden-Lenk,2027-01-01,73.0,adelboden,2026-12-03,29
 adelboden_lenk,Adelboden-Lenk,2027-01-02,70.0,adelboden,2026-12-03,30
 adelboden_lenk,Adelboden-Lenk,2027-01-03,69.0,adelboden,2026-12-03,31
 adelboden_lenk,Adelboden-Lenk,2027-01-04,69.0,adelboden,2026-12-03,32
-adelboden_lenk,Adelboden-Lenk,2027-01-05,69.0,adelboden,2026-12-03,33
+adelboden_lenk,Adelboden-Lenk,2027-01-05,70.0,adelboden,2026-12-03,33
 adelboden_lenk,Adelboden-Lenk,2027-01-06,68.0,adelboden,2026-12-03,34
 adelboden_lenk,Adelboden-Lenk,2027-01-07,67.0,adelboden,2026-12-03,35
 adelboden_lenk,Adelboden-Lenk,2027-01-08,66.0,adelboden,2026-12-03,36
 adelboden_lenk,Adelboden-Lenk,2027-01-09,64.0,adelboden,2026-12-03,37
-adelboden_lenk,Adelboden-Lenk,2027-01-10,63.0,adelboden,2026-12-03,38
+adelboden_lenk,Adelboden-Lenk,2027-01-10,64.0,adelboden,2026-12-03,38
 adelboden_lenk,Adelboden-Lenk,2027-01-11,61.0,adelboden,2026-12-03,39
 adelboden_lenk,Adelboden-Lenk,2027-01-12,61.0,adelboden,2026-12-03,40
 adelboden_lenk,Adelboden-Lenk,2027-01-13,61.0,adelboden,2026-12-03,41
@@ -10271,8 +10420,8 @@ adelboden_lenk,Adelboden-Lenk,2027-01-21,64.0,adelboden,2026-12-03,49
 adelboden_lenk,Adelboden-Lenk,2027-01-22,65.0,adelboden,2026-12-03,50
 adelboden_lenk,Adelboden-Lenk,2027-01-23,66.0,adelboden,2026-12-03,51
 adelboden_lenk,Adelboden-Lenk,2027-01-24,66.0,adelboden,2026-12-03,52
-adelboden_lenk,Adelboden-Lenk,2027-01-25,64.0,adelboden,2026-12-03,53
-adelboden_lenk,Adelboden-Lenk,2027-01-26,63.0,adelboden,2026-12-03,54
+adelboden_lenk,Adelboden-Lenk,2027-01-25,65.0,adelboden,2026-12-03,53
+adelboden_lenk,Adelboden-Lenk,2027-01-26,64.0,adelboden,2026-12-03,54
 adelboden_lenk,Adelboden-Lenk,2027-01-27,64.0,adelboden,2026-12-03,55
 adelboden_lenk,Adelboden-Lenk,2027-01-28,64.0,adelboden,2026-12-03,56
 adelboden_lenk,Adelboden-Lenk,2027-01-29,65.0,adelboden,2026-12-03,57
@@ -10297,7 +10446,7 @@ adelboden_lenk,Adelboden-Lenk,2027-02-16,73.0,adelboden,2026-12-03,75
 adelboden_lenk,Adelboden-Lenk,2027-02-17,73.0,adelboden,2026-12-03,76
 adelboden_lenk,Adelboden-Lenk,2027-02-18,73.0,adelboden,2026-12-03,77
 adelboden_lenk,Adelboden-Lenk,2027-02-19,72.0,adelboden,2026-12-03,78
-adelboden_lenk,Adelboden-Lenk,2027-02-20,68.0,adelboden,2026-12-03,79
+adelboden_lenk,Adelboden-Lenk,2027-02-20,69.0,adelboden,2026-12-03,79
 adelboden_lenk,Adelboden-Lenk,2027-02-21,70.0,adelboden,2026-12-03,80
 adelboden_lenk,Adelboden-Lenk,2027-02-22,70.0,adelboden,2026-12-03,81
 adelboden_lenk,Adelboden-Lenk,2027-02-23,71.0,adelboden,2026-12-03,82
@@ -11185,20 +11334,20 @@ leukerbad,Leukerbad,2027-04-01,68.0,deskline,2026-12-03,119
 leukerbad,Leukerbad,2027-04-02,68.0,deskline,2026-12-03,120
 leukerbad,Leukerbad,2027-04-03,68.0,deskline,2026-12-03,121
 leukerbad,Leukerbad,2027-04-04,68.0,deskline,2026-12-03,122
-savognin,Savognin,2026-12-05,61.0,deskline_search,2026-12-03,2
-savognin,Savognin,2026-12-06,60.0,deskline_search,2026-12-03,3
-savognin,Savognin,2026-12-12,56.0,deskline_search,2026-12-03,9
-savognin,Savognin,2026-12-13,55.5,deskline_search,2026-12-03,10
+savognin,Savognin,2026-12-05,62.5,deskline_search,2026-12-03,2
+savognin,Savognin,2026-12-06,61.0,deskline_search,2026-12-03,3
+savognin,Savognin,2026-12-12,56.5,deskline_search,2026-12-03,9
+savognin,Savognin,2026-12-13,56.0,deskline_search,2026-12-03,10
 savognin,Savognin,2026-12-14,55.5,deskline_search,2026-12-03,11
-savognin,Savognin,2026-12-15,55.0,deskline_search,2026-12-03,12
-savognin,Savognin,2026-12-16,54.5,deskline_search,2026-12-03,13
+savognin,Savognin,2026-12-15,55.5,deskline_search,2026-12-03,12
+savognin,Savognin,2026-12-16,55.0,deskline_search,2026-12-03,13
 savognin,Savognin,2026-12-17,54.5,deskline_search,2026-12-03,14
-savognin,Savognin,2026-12-18,54.0,deskline_search,2026-12-03,15
-savognin,Savognin,2026-12-19,56.5,deskline_search,2026-12-03,16
+savognin,Savognin,2026-12-18,54.5,deskline_search,2026-12-03,15
+savognin,Savognin,2026-12-19,57.0,deskline_search,2026-12-03,16
 savognin,Savognin,2026-12-20,61.0,deskline_search,2026-12-03,17
 savognin,Savognin,2026-12-21,61.5,deskline_search,2026-12-03,18
 savognin,Savognin,2026-12-22,62.0,deskline_search,2026-12-03,19
-savognin,Savognin,2026-12-23,62.0,deskline_search,2026-12-03,20
+savognin,Savognin,2026-12-23,62.5,deskline_search,2026-12-03,20
 savognin,Savognin,2026-12-24,60.5,deskline_search,2026-12-03,21
 savognin,Savognin,2026-12-25,60.5,deskline_search,2026-12-03,22
 savognin,Savognin,2026-12-26,60.0,deskline_search,2026-12-03,23
@@ -11211,10 +11360,10 @@ savognin,Savognin,2027-01-01,66.0,deskline_search,2026-12-03,29
 savognin,Savognin,2027-01-02,61.5,deskline_search,2026-12-03,30
 savognin,Savognin,2027-01-03,60.5,deskline_search,2026-12-03,31
 savognin,Savognin,2027-01-04,60.0,deskline_search,2026-12-03,32
-savognin,Savognin,2027-01-05,58.5,deskline_search,2026-12-03,33
+savognin,Savognin,2027-01-05,59.0,deskline_search,2026-12-03,33
 savognin,Savognin,2027-01-06,57.0,deskline_search,2026-12-03,34
-savognin,Savognin,2027-01-07,56.0,deskline_search,2026-12-03,35
-savognin,Savognin,2027-01-08,56.0,deskline_search,2026-12-03,36
+savognin,Savognin,2027-01-07,56.5,deskline_search,2026-12-03,35
+savognin,Savognin,2027-01-08,57.0,deskline_search,2026-12-03,36
 savognin,Savognin,2027-01-09,57.0,deskline_search,2026-12-03,37
 savognin,Savognin,2027-01-10,55.5,deskline_search,2026-12-03,38
 savognin,Savognin,2027-01-11,53.5,deskline_search,2026-12-03,39
@@ -11228,7 +11377,7 @@ savognin,Savognin,2027-01-18,54.0,deskline_search,2026-12-03,46
 savognin,Savognin,2027-01-19,54.5,deskline_search,2026-12-03,47
 savognin,Savognin,2027-01-20,54.5,deskline_search,2026-12-03,48
 savognin,Savognin,2027-01-21,54.5,deskline_search,2026-12-03,49
-savognin,Savognin,2027-01-22,54.0,deskline_search,2026-12-03,50
+savognin,Savognin,2027-01-22,54.5,deskline_search,2026-12-03,50
 savognin,Savognin,2027-01-23,57.5,deskline_search,2026-12-03,51
 savognin,Savognin,2027-01-24,59.0,deskline_search,2026-12-03,52
 savognin,Savognin,2027-01-25,58.0,deskline_search,2026-12-03,53
@@ -11255,7 +11404,7 @@ savognin,Savognin,2027-02-14,65.5,deskline_search,2026-12-03,73
 savognin,Savognin,2027-02-15,66.5,deskline_search,2026-12-03,74
 savognin,Savognin,2027-02-16,66.5,deskline_search,2026-12-03,75
 savognin,Savognin,2027-02-17,66.5,deskline_search,2026-12-03,76
-savognin,Savognin,2027-02-18,66.5,deskline_search,2026-12-03,77
+savognin,Savognin,2027-02-18,67.0,deskline_search,2026-12-03,77
 savognin,Savognin,2027-02-19,67.0,deskline_search,2026-12-03,78
 savognin,Savognin,2027-02-20,62.5,deskline_search,2026-12-03,79
 savognin,Savognin,2027-02-21,65.0,deskline_search,2026-12-03,80
@@ -11266,11 +11415,11 @@ savognin,Savognin,2027-02-25,66.0,deskline_search,2026-12-03,84
 savognin,Savognin,2027-02-26,65.5,deskline_search,2026-12-03,85
 savognin,Savognin,2027-02-27,62.0,deskline_search,2026-12-03,86
 savognin,Savognin,2027-02-28,64.0,deskline_search,2026-12-03,87
-savognin,Savognin,2027-03-01,63.0,deskline_search,2026-12-03,88
+savognin,Savognin,2027-03-01,64.0,deskline_search,2026-12-03,88
 savognin,Savognin,2027-03-02,63.0,deskline_search,2026-12-03,89
 savognin,Savognin,2027-03-03,63.0,deskline_search,2026-12-03,90
 savognin,Savognin,2027-03-04,63.0,deskline_search,2026-12-03,91
-savognin,Savognin,2027-03-05,63.0,deskline_search,2026-12-03,92
+savognin,Savognin,2027-03-05,63.5,deskline_search,2026-12-03,92
 savognin,Savognin,2027-03-06,60.0,deskline_search,2026-12-03,93
 savognin,Savognin,2027-03-07,60.0,deskline_search,2026-12-03,94
 savognin,Savognin,2027-03-08,58.5,deskline_search,2026-12-03,95
@@ -11298,13 +11447,13 @@ savognin,Savognin,2027-03-29,52.0,deskline_search,2026-12-03,116
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-03,62.0,arosa,2026-12-03,0
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-04,49.0,arosa,2026-12-03,1
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-05,56.0,arosa,2026-12-03,2
-arosa_lenzerheide,Arosa Lenzerheide,2026-12-06,51.0,arosa,2026-12-03,3
+arosa_lenzerheide,Arosa Lenzerheide,2026-12-06,53.0,arosa,2026-12-03,3
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-07,43.0,arosa,2026-12-03,4
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-08,45.0,arosa,2026-12-03,5
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-09,37.0,arosa,2026-12-03,6
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-10,41.0,arosa,2026-12-03,7
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-11,43.0,arosa,2026-12-03,8
-arosa_lenzerheide,Arosa Lenzerheide,2026-12-12,54.0,arosa,2026-12-03,9
+arosa_lenzerheide,Arosa Lenzerheide,2026-12-12,56.0,arosa,2026-12-03,9
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-13,52.0,arosa,2026-12-03,10
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-14,44.0,arosa,2026-12-03,11
 arosa_lenzerheide,Arosa Lenzerheide,2026-12-15,44.0,arosa,2026-12-03,12
@@ -11335,8 +11484,8 @@ arosa_lenzerheide,Arosa Lenzerheide,2027-01-08,67.0,arosa,2026-12-03,36
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-09,67.0,arosa,2026-12-03,37
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-10,58.0,arosa,2026-12-03,38
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-11,58.0,arosa,2026-12-03,39
-arosa_lenzerheide,Arosa Lenzerheide,2027-01-12,52.0,arosa,2026-12-03,40
-arosa_lenzerheide,Arosa Lenzerheide,2027-01-13,53.0,arosa,2026-12-03,41
+arosa_lenzerheide,Arosa Lenzerheide,2027-01-12,54.0,arosa,2026-12-03,40
+arosa_lenzerheide,Arosa Lenzerheide,2027-01-13,55.0,arosa,2026-12-03,41
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-14,61.0,arosa,2026-12-03,42
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-15,68.0,arosa,2026-12-03,43
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-16,67.0,arosa,2026-12-03,44
@@ -11344,7 +11493,7 @@ arosa_lenzerheide,Arosa Lenzerheide,2027-01-17,64.0,arosa,2026-12-03,45
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-18,62.0,arosa,2026-12-03,46
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-19,54.0,arosa,2026-12-03,47
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-20,52.0,arosa,2026-12-03,48
-arosa_lenzerheide,Arosa Lenzerheide,2027-01-21,57.0,arosa,2026-12-03,49
+arosa_lenzerheide,Arosa Lenzerheide,2027-01-21,59.0,arosa,2026-12-03,49
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-22,65.0,arosa,2026-12-03,50
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-23,67.0,arosa,2026-12-03,51
 arosa_lenzerheide,Arosa Lenzerheide,2027-01-24,63.0,arosa,2026-12-03,52
@@ -12942,152 +13091,3 @@ hoch_ybrig,Hoch-Ybrig,2027-03-26,62.0,tariff,2026-12-03,113
 hoch_ybrig,Hoch-Ybrig,2027-03-27,62.0,tariff,2026-12-03,114
 hoch_ybrig,Hoch-Ybrig,2027-03-28,62.0,tariff,2026-12-03,115
 hoch_ybrig,Hoch-Ybrig,2027-03-29,62.0,tariff,2026-12-03,116
-engelberg_titlis,Engelberg-Titlis,2026-12-03,69.0,pricenow,2026-12-03,0
-engelberg_titlis,Engelberg-Titlis,2026-12-04,71.5,pricenow,2026-12-03,1
-engelberg_titlis,Engelberg-Titlis,2026-12-05,76.5,pricenow,2026-12-03,2
-engelberg_titlis,Engelberg-Titlis,2026-12-06,75.5,pricenow,2026-12-03,3
-engelberg_titlis,Engelberg-Titlis,2026-12-07,64.5,pricenow,2026-12-03,4
-engelberg_titlis,Engelberg-Titlis,2026-12-08,65.5,pricenow,2026-12-03,5
-engelberg_titlis,Engelberg-Titlis,2026-12-09,60.5,pricenow,2026-12-03,6
-engelberg_titlis,Engelberg-Titlis,2026-12-10,59.5,pricenow,2026-12-03,7
-engelberg_titlis,Engelberg-Titlis,2026-12-11,60.0,pricenow,2026-12-03,8
-engelberg_titlis,Engelberg-Titlis,2026-12-12,67.5,pricenow,2026-12-03,9
-engelberg_titlis,Engelberg-Titlis,2026-12-13,66.5,pricenow,2026-12-03,10
-engelberg_titlis,Engelberg-Titlis,2026-12-14,61.5,pricenow,2026-12-03,11
-engelberg_titlis,Engelberg-Titlis,2026-12-15,60.0,pricenow,2026-12-03,12
-engelberg_titlis,Engelberg-Titlis,2026-12-16,59.5,pricenow,2026-12-03,13
-engelberg_titlis,Engelberg-Titlis,2026-12-17,58.0,pricenow,2026-12-03,14
-engelberg_titlis,Engelberg-Titlis,2026-12-18,58.5,pricenow,2026-12-03,15
-engelberg_titlis,Engelberg-Titlis,2026-12-19,65.5,pricenow,2026-12-03,16
-engelberg_titlis,Engelberg-Titlis,2026-12-20,66.0,pricenow,2026-12-03,17
-engelberg_titlis,Engelberg-Titlis,2026-12-21,67.0,pricenow,2026-12-03,18
-engelberg_titlis,Engelberg-Titlis,2026-12-22,66.5,pricenow,2026-12-03,19
-engelberg_titlis,Engelberg-Titlis,2026-12-23,64.5,pricenow,2026-12-03,20
-engelberg_titlis,Engelberg-Titlis,2026-12-24,63.0,pricenow,2026-12-03,21
-engelberg_titlis,Engelberg-Titlis,2026-12-25,64.0,pricenow,2026-12-03,22
-engelberg_titlis,Engelberg-Titlis,2026-12-26,64.5,pricenow,2026-12-03,23
-engelberg_titlis,Engelberg-Titlis,2026-12-27,68.0,pricenow,2026-12-03,24
-engelberg_titlis,Engelberg-Titlis,2026-12-28,70.0,pricenow,2026-12-03,25
-engelberg_titlis,Engelberg-Titlis,2026-12-29,71.5,pricenow,2026-12-03,26
-engelberg_titlis,Engelberg-Titlis,2026-12-30,71.5,pricenow,2026-12-03,27
-engelberg_titlis,Engelberg-Titlis,2026-12-31,70.5,pricenow,2026-12-03,28
-engelberg_titlis,Engelberg-Titlis,2027-01-01,68.5,pricenow,2026-12-03,29
-engelberg_titlis,Engelberg-Titlis,2027-01-02,68.5,pricenow,2026-12-03,30
-engelberg_titlis,Engelberg-Titlis,2027-01-03,67.5,pricenow,2026-12-03,31
-engelberg_titlis,Engelberg-Titlis,2027-01-04,65.5,pricenow,2026-12-03,32
-engelberg_titlis,Engelberg-Titlis,2027-01-05,65.0,pricenow,2026-12-03,33
-engelberg_titlis,Engelberg-Titlis,2027-01-06,65.0,pricenow,2026-12-03,34
-engelberg_titlis,Engelberg-Titlis,2027-01-07,63.5,pricenow,2026-12-03,35
-engelberg_titlis,Engelberg-Titlis,2027-01-08,64.0,pricenow,2026-12-03,36
-engelberg_titlis,Engelberg-Titlis,2027-01-09,64.0,pricenow,2026-12-03,37
-engelberg_titlis,Engelberg-Titlis,2027-01-10,62.5,pricenow,2026-12-03,38
-engelberg_titlis,Engelberg-Titlis,2027-01-11,55.5,pricenow,2026-12-03,39
-engelberg_titlis,Engelberg-Titlis,2027-01-12,56.0,pricenow,2026-12-03,40
-engelberg_titlis,Engelberg-Titlis,2027-01-13,55.0,pricenow,2026-12-03,41
-engelberg_titlis,Engelberg-Titlis,2027-01-14,55.5,pricenow,2026-12-03,42
-engelberg_titlis,Engelberg-Titlis,2027-01-15,60.0,pricenow,2026-12-03,43
-engelberg_titlis,Engelberg-Titlis,2027-01-16,66.0,pricenow,2026-12-03,44
-engelberg_titlis,Engelberg-Titlis,2027-01-17,65.0,pricenow,2026-12-03,45
-engelberg_titlis,Engelberg-Titlis,2027-01-18,57.5,pricenow,2026-12-03,46
-engelberg_titlis,Engelberg-Titlis,2027-01-19,57.5,pricenow,2026-12-03,47
-engelberg_titlis,Engelberg-Titlis,2027-01-20,57.0,pricenow,2026-12-03,48
-engelberg_titlis,Engelberg-Titlis,2027-01-21,57.5,pricenow,2026-12-03,49
-engelberg_titlis,Engelberg-Titlis,2027-01-22,60.5,pricenow,2026-12-03,50
-engelberg_titlis,Engelberg-Titlis,2027-01-23,66.0,pricenow,2026-12-03,51
-engelberg_titlis,Engelberg-Titlis,2027-01-24,65.0,pricenow,2026-12-03,52
-engelberg_titlis,Engelberg-Titlis,2027-01-25,59.5,pricenow,2026-12-03,53
-engelberg_titlis,Engelberg-Titlis,2027-01-26,58.0,pricenow,2026-12-03,54
-engelberg_titlis,Engelberg-Titlis,2027-01-27,57.5,pricenow,2026-12-03,55
-engelberg_titlis,Engelberg-Titlis,2027-01-28,59.5,pricenow,2026-12-03,56
-engelberg_titlis,Engelberg-Titlis,2027-01-29,61.5,pricenow,2026-12-03,57
-engelberg_titlis,Engelberg-Titlis,2027-01-30,65.0,pricenow,2026-12-03,58
-engelberg_titlis,Engelberg-Titlis,2027-01-31,65.5,pricenow,2026-12-03,59
-engelberg_titlis,Engelberg-Titlis,2027-02-01,63.5,pricenow,2026-12-03,60
-engelberg_titlis,Engelberg-Titlis,2027-02-02,63.5,pricenow,2026-12-03,61
-engelberg_titlis,Engelberg-Titlis,2027-02-03,63.5,pricenow,2026-12-03,62
-engelberg_titlis,Engelberg-Titlis,2027-02-04,64.0,pricenow,2026-12-03,63
-engelberg_titlis,Engelberg-Titlis,2027-02-05,65.0,pricenow,2026-12-03,64
-engelberg_titlis,Engelberg-Titlis,2027-02-06,66.5,pricenow,2026-12-03,65
-engelberg_titlis,Engelberg-Titlis,2027-02-07,67.0,pricenow,2026-12-03,66
-engelberg_titlis,Engelberg-Titlis,2027-02-08,66.0,pricenow,2026-12-03,67
-engelberg_titlis,Engelberg-Titlis,2027-02-09,66.0,pricenow,2026-12-03,68
-engelberg_titlis,Engelberg-Titlis,2027-02-10,66.0,pricenow,2026-12-03,69
-engelberg_titlis,Engelberg-Titlis,2027-02-11,66.5,pricenow,2026-12-03,70
-engelberg_titlis,Engelberg-Titlis,2027-02-12,66.5,pricenow,2026-12-03,71
-engelberg_titlis,Engelberg-Titlis,2027-02-13,67.0,pricenow,2026-12-03,72
-engelberg_titlis,Engelberg-Titlis,2027-02-14,68.5,pricenow,2026-12-03,73
-engelberg_titlis,Engelberg-Titlis,2027-02-15,65.0,pricenow,2026-12-03,74
-engelberg_titlis,Engelberg-Titlis,2027-02-16,64.5,pricenow,2026-12-03,75
-engelberg_titlis,Engelberg-Titlis,2027-02-17,64.5,pricenow,2026-12-03,76
-engelberg_titlis,Engelberg-Titlis,2027-02-18,64.5,pricenow,2026-12-03,77
-engelberg_titlis,Engelberg-Titlis,2027-02-19,65.5,pricenow,2026-12-03,78
-engelberg_titlis,Engelberg-Titlis,2027-02-20,67.0,pricenow,2026-12-03,79
-engelberg_titlis,Engelberg-Titlis,2027-02-21,67.5,pricenow,2026-12-03,80
-engelberg_titlis,Engelberg-Titlis,2027-02-22,64.5,pricenow,2026-12-03,81
-engelberg_titlis,Engelberg-Titlis,2027-02-23,64.5,pricenow,2026-12-03,82
-engelberg_titlis,Engelberg-Titlis,2027-02-24,64.5,pricenow,2026-12-03,83
-engelberg_titlis,Engelberg-Titlis,2027-02-25,64.5,pricenow,2026-12-03,84
-engelberg_titlis,Engelberg-Titlis,2027-02-26,64.5,pricenow,2026-12-03,85
-engelberg_titlis,Engelberg-Titlis,2027-02-27,67.0,pricenow,2026-12-03,86
-engelberg_titlis,Engelberg-Titlis,2027-02-28,63.5,pricenow,2026-12-03,87
-engelberg_titlis,Engelberg-Titlis,2027-03-01,61.0,pricenow,2026-12-03,88
-engelberg_titlis,Engelberg-Titlis,2027-03-02,61.5,pricenow,2026-12-03,89
-engelberg_titlis,Engelberg-Titlis,2027-03-03,61.5,pricenow,2026-12-03,90
-engelberg_titlis,Engelberg-Titlis,2027-03-04,62.0,pricenow,2026-12-03,91
-engelberg_titlis,Engelberg-Titlis,2027-03-05,62.5,pricenow,2026-12-03,92
-engelberg_titlis,Engelberg-Titlis,2027-03-06,65.5,pricenow,2026-12-03,93
-engelberg_titlis,Engelberg-Titlis,2027-03-07,64.0,pricenow,2026-12-03,94
-engelberg_titlis,Engelberg-Titlis,2027-03-08,60.0,pricenow,2026-12-03,95
-engelberg_titlis,Engelberg-Titlis,2027-03-09,59.0,pricenow,2026-12-03,96
-engelberg_titlis,Engelberg-Titlis,2027-03-10,57.5,pricenow,2026-12-03,97
-engelberg_titlis,Engelberg-Titlis,2027-03-11,58.0,pricenow,2026-12-03,98
-engelberg_titlis,Engelberg-Titlis,2027-03-12,60.5,pricenow,2026-12-03,99
-engelberg_titlis,Engelberg-Titlis,2027-03-13,63.0,pricenow,2026-12-03,100
-engelberg_titlis,Engelberg-Titlis,2027-03-14,61.0,pricenow,2026-12-03,101
-engelberg_titlis,Engelberg-Titlis,2027-03-15,55.0,pricenow,2026-12-03,102
-engelberg_titlis,Engelberg-Titlis,2027-03-16,55.0,pricenow,2026-12-03,103
-engelberg_titlis,Engelberg-Titlis,2027-03-17,55.5,pricenow,2026-12-03,104
-engelberg_titlis,Engelberg-Titlis,2027-03-18,55.5,pricenow,2026-12-03,105
-engelberg_titlis,Engelberg-Titlis,2027-03-19,59.0,pricenow,2026-12-03,106
-engelberg_titlis,Engelberg-Titlis,2027-03-20,62.0,pricenow,2026-12-03,107
-engelberg_titlis,Engelberg-Titlis,2027-03-21,61.5,pricenow,2026-12-03,108
-engelberg_titlis,Engelberg-Titlis,2027-03-22,57.5,pricenow,2026-12-03,109
-engelberg_titlis,Engelberg-Titlis,2027-03-23,58.0,pricenow,2026-12-03,110
-engelberg_titlis,Engelberg-Titlis,2027-03-24,58.0,pricenow,2026-12-03,111
-engelberg_titlis,Engelberg-Titlis,2027-03-25,58.0,pricenow,2026-12-03,112
-engelberg_titlis,Engelberg-Titlis,2027-03-26,61.0,pricenow,2026-12-03,113
-engelberg_titlis,Engelberg-Titlis,2027-03-27,62.0,pricenow,2026-12-03,114
-engelberg_titlis,Engelberg-Titlis,2027-03-28,61.5,pricenow,2026-12-03,115
-engelberg_titlis,Engelberg-Titlis,2027-03-29,60.0,pricenow,2026-12-03,116
-engelberg_titlis,Engelberg-Titlis,2027-03-30,56.5,pricenow,2026-12-03,117
-engelberg_titlis,Engelberg-Titlis,2027-03-31,55.5,pricenow,2026-12-03,118
-engelberg_titlis,Engelberg-Titlis,2027-04-01,56.0,pricenow,2026-12-03,119
-engelberg_titlis,Engelberg-Titlis,2027-04-02,57.0,pricenow,2026-12-03,120
-engelberg_titlis,Engelberg-Titlis,2027-04-03,59.0,pricenow,2026-12-03,121
-engelberg_titlis,Engelberg-Titlis,2027-04-04,58.5,pricenow,2026-12-03,122
-engelberg_titlis,Engelberg-Titlis,2027-04-05,55.0,pricenow,2026-12-03,123
-engelberg_titlis,Engelberg-Titlis,2027-04-06,54.5,pricenow,2026-12-03,124
-engelberg_titlis,Engelberg-Titlis,2027-04-07,54.0,pricenow,2026-12-03,125
-engelberg_titlis,Engelberg-Titlis,2027-04-08,54.0,pricenow,2026-12-03,126
-engelberg_titlis,Engelberg-Titlis,2027-04-09,54.5,pricenow,2026-12-03,127
-engelberg_titlis,Engelberg-Titlis,2027-04-10,57.0,pricenow,2026-12-03,128
-engelberg_titlis,Engelberg-Titlis,2027-04-11,55.5,pricenow,2026-12-03,129
-engelberg_titlis,Engelberg-Titlis,2027-04-12,52.5,pricenow,2026-12-03,130
-engelberg_titlis,Engelberg-Titlis,2027-04-13,52.0,pricenow,2026-12-03,131
-engelberg_titlis,Engelberg-Titlis,2027-04-14,51.5,pricenow,2026-12-03,132
-engelberg_titlis,Engelberg-Titlis,2027-04-15,52.0,pricenow,2026-12-03,133
-engelberg_titlis,Engelberg-Titlis,2027-04-16,52.5,pricenow,2026-12-03,134
-engelberg_titlis,Engelberg-Titlis,2027-04-17,54.0,pricenow,2026-12-03,135
-engelberg_titlis,Engelberg-Titlis,2027-04-18,53.0,pricenow,2026-12-03,136
-engelberg_titlis,Engelberg-Titlis,2027-04-19,51.0,pricenow,2026-12-03,137
-engelberg_titlis,Engelberg-Titlis,2027-04-20,51.0,pricenow,2026-12-03,138
-engelberg_titlis,Engelberg-Titlis,2027-04-21,51.0,pricenow,2026-12-03,139
-engelberg_titlis,Engelberg-Titlis,2027-04-22,51.0,pricenow,2026-12-03,140
-engelberg_titlis,Engelberg-Titlis,2027-04-23,51.0,pricenow,2026-12-03,141
-engelberg_titlis,Engelberg-Titlis,2027-04-24,52.0,pricenow,2026-12-03,142
-engelberg_titlis,Engelberg-Titlis,2027-04-25,51.5,pricenow,2026-12-03,143
-engelberg_titlis,Engelberg-Titlis,2027-04-26,51.0,pricenow,2026-12-03,144
-engelberg_titlis,Engelberg-Titlis,2027-04-27,51.0,pricenow,2026-12-03,145
-engelberg_titlis,Engelberg-Titlis,2027-04-28,51.0,pricenow,2026-12-03,146
-engelberg_titlis,Engelberg-Titlis,2027-04-29,51.0,pricenow,2026-12-03,147
-engelberg_titlis,Engelberg-Titlis,2027-04-30,51.0,pricenow,2026-12-03,148

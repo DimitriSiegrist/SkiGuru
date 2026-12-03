@@ -78,3 +78,28 @@ run_at,resort_id,status,days,error
 2026-12-03 01:56,grimentz_zinal,fallback,115,ValueError: only 0 days (minimum 30)
 2026-12-03 01:56,engelberg_titlis,failed,0,"TypeError: Cannot convert tz-naive timestamps, use tz_localize to localize"
 2026-12-03 08:43,engelberg_titlis,ok,149,
+2026-12-03 09:41,engelberg_titlis,ok,149,
+2026-12-03 09:41,flims_laax_falera,ok,128,
+2026-12-03 09:41,toggenburg_chaeserrugg,ok,111,
+2026-12-03 09:41,adelboden_lenk,ok,121,
+2026-12-03 09:41,verbier_4_vallees,ok,121,
+2026-12-03 09:41,zermatt_matterhorn_ski_paradise,ok,151,
+2026-12-03 09:41,crans_montana,ok,107,non-200 answers: 422 × 44
+2026-12-03 09:41,aletsch_arena,ok,120,non-200 answers: 422 × 31
+2026-12-03 09:41,belalp,ok,114,non-200 answers: 422 × 37
+2026-12-03 09:41,leukerbad,ok,116,
+2026-12-03 09:41,savognin,ok,110,
+2026-12-03 09:41,arosa_lenzerheide,ok,130,
+2026-12-03 09:41,saas_fee,ok,137,
+2026-12-03 09:41,davos_klosters_parsenn,ok,132,
+2026-12-03 09:41,davos_klosters_jakobshorn,ok,132,
+2026-12-03 09:41,davos_klosters_rinerhorn,ok,97,
+2026-12-03 09:41,davos_klosters_madrisa,ok,102,
+2026-12-03 09:41,jungfrau_kleine_scheidegg_maennlichen,ok,150,
+2026-12-03 09:41,jungfrau_first,ok,150,
+2026-12-03 09:41,jungfrau_schilthorn_muerren,ok,150,
+2026-12-03 09:41,andermatt_sedrun,ok,139,
+2026-12-03 09:41,flumserberg,ok,108,
+2026-12-03 09:41,stoos,ok,110,
+2026-12-03 09:41,hoch_ybrig,ok,110,
+2026-12-03 09:41,grimentz_zinal,fallback,115,ValueError: only 0 days (minimum 30) | non-200 answers: 404 × 151
