@@ -146,7 +146,8 @@ def main():
             "extra_chf_return": extra_chf,
             "car_train_chf_mon_thu": train_mt,    # return fare; chosen by date in src/finder.py
             "car_train_chf_fri_sun": train_fs,
-            "k_car": round(COST_PER_KM * km_round + park + extra_chf, 2),   # without car train            "queried_on": date.today(),
+            "k_car": round(COST_PER_KM * km_round + park + extra_chf, 2),   # without car train
+            "queried_on": date.today(),
         })
     out = pd.DataFrame(rows)
     out.to_csv(OUT, index=False)

@@ -34,6 +34,7 @@ st.title("Resort Finder")
 st.caption("Which ski resort is worth the trip from Zürich HB on your day?",
            help="Resorts are ranked by your consumer surplus (CS): what the day is worth to you minus everything "
                 "it costs you (day pass, travel, travel time).")
+st.caption("Set your day and preferences in the sidebar.")
 snow_here = False                # True if it snows now at the selected resort
 
 
@@ -60,8 +61,8 @@ def get_travel():
 try:
     data, stations = get_data(), get_stations()
     train_info, car_info = get_travel()
-except FileNotFoundError as e:   # a file in data_clean/ is missing (a script in scripts/ was not run)
-    st.error(f"A data file is missing, so the ranking cannot be shown: {e}")
+except (FileNotFoundError, ValueError) as e:   # a file in data_clean/ is missing, or a resort is missing in one
+    st.error(f"A data file is missing or incomplete, so the ranking cannot be shown: {e}")
     st.stop()
 
 dates = sorted(data.dropna(subset=["price"])["date"].unique())
@@ -149,7 +150,7 @@ tab_rank, tab_details = st.tabs(["Ranking", "Resort details"])
 with tab_rank:
     st.subheader("Ranking")
     if ranking.empty:   # budget too low, or no resort open on that day
-        if budget is None:
+        if budget is None or cs["P"].isna().all():   # no resort open at all → the budget is not the reason
             st.info(f"No resort has a day-pass price on {day.day} {day:%B %Y}.")
         else:
             cheapest = (cs["P"] + cs["K"]).min()
@@ -166,20 +167,29 @@ with tab_rank:
         st.caption(f"{table['worth'].sum()} of {len(table)} resorts are worth the trip. Click a row for details.",
                    help="Worth the trip = consumer surplus ≥ 0, i.e. the day is worth more to you than it costs.")
         event = st.dataframe(
-            table[["rank", "resort", "CS", "worth", "P", "T_txt", "HS_exp", "HN3_exp"]],
+            table[["rank", "resort", "CS", "worth", "P", "K", "T_txt", "HS_exp", "HN3_exp"]],
             hide_index=True,
             on_select="rerun", selection_mode="single-row",
             column_config={
-                "rank": st.column_config.NumberColumn("#", width="small"),
+                "rank": st.column_config.NumberColumn("#", width=40),   # width in pixels
                 "resort": "Resort",
                 "CS": st.column_config.NumberColumn("Consumer surplus", format="CHF %.0f",
                                                     help="Benefit B − day pass P − travel cost K − time cost v·T. "
                                                          "CS ≥ 0 → worth the trip compared with staying home."),
                 "worth": st.column_config.CheckboxColumn("Worth the trip"),
                 "P": st.column_config.NumberColumn("Day pass", format="CHF %.0f"),
+                "K": st.column_config.NumberColumn("Travel cost", format="CHF %.0f",
+                                                   help="Train fare or car cost for the round trip from Zürich HB, "
+                                                        "with your travel pass."),
                 "T_txt": st.column_config.TextColumn("Travel time"),
-                "HS_exp": st.column_config.NumberColumn("Snow depth", format="%.0f cm"),
-                "HN3_exp": st.column_config.NumberColumn("New snow (3 days)", format="%.0f cm"),
+                "HS_exp": st.column_config.NumberColumn("Snow depth", format="%.0f cm",
+                                                        help="Typical snow depth on that calendar day at the resort's "
+                                                             "snow station (median over all past winters). "
+                                                             "Not a forecast."),
+                "HN3_exp": st.column_config.NumberColumn("New snow (3 days)", format="%.0f cm",
+                                                         help="New snow that typically falls within 3 days at that time "
+                                                              "of year at the resort's snow station (average over all "
+                                                              "past winters). Not a forecast."),
             },
         )
 
@@ -323,9 +333,13 @@ setTimeout(() => {{
 
         st.subheader(f":blue[:material/ac_unit:] Typical snow depth over the season at {sel['resort']}")
         st.caption(f"What is normal at {stn['station_name']} at that time of year. Dashed line = your ski day.",
-                   help=f"Median snow depth on each calendar day over all past winters at {stn['station_name']} "
-                        f"({stn['station_code']}, {stn['station_alt']:.0f} m, {stn['dist_km']:.1f} km from the resort). "
-                        "Not a forecast for this winter; the same values go into your benefit B.")
+                   help=f"**How it is calculated:** for each calendar day, the median of the snow depths measured "
+                        f"on that day in all past winters (since {stn['station_start_year']:.0f}). Example: the value "
+                        "for 15 January is the middle one of all snow depths measured on a 15 January.\n\n"
+                        f"**Where:** SLF snow station {stn['station_name']} ({stn['station_code']}, "
+                        f"{stn['station_alt']:.0f} m, {stn['dist_km']:.1f} km from the resort), the station matched "
+                        "to this resort.\n\n"
+                        "Not a forecast for this winter. The same values go into your benefit B (snow depth).")
         base = alt.Chart(season).encode(x=alt.X("date:T", title=None, axis=alt.Axis(format="%b", tickCount="month")))
         line = base.mark_line(color=SKY, strokeWidth=2).encode(
             y=alt.Y("HS_exp:Q", title="Snow depth (cm)"))
@@ -339,7 +353,7 @@ setTimeout(() => {{
         st.altair_chart((line + picker + hover + rule + dot).properties(height=220))
 
         l1, l2 = st.columns(2)
-        l1.page_link("pages/1_Snow_History.py", label="Snow History: past winters at this station")
+        l1.page_link("pages/1_Snow_History.py", label="Snow History: this season at this station")
         l2.page_link("pages/2_Snow_Future.py", label="Snow Future: melt over the next 3 weeks")
 
 
@@ -381,7 +395,7 @@ setTimeout(() => {{
             st.markdown(f"B − P − K − v·T = {sel['B']:.2f} − {sel['P']:.2f} − {sel['K']:.2f} − {sel['vT']:.2f} "
                         f"= **CS = CHF {sel['CS']:.2f}**")
 
-    scraped = data["scraped_on"].dropna().max()
+    scraped = dt.date.fromisoformat(data["scraped_on"].dropna().max())   # latest scrape of any resort
     with st.expander("How is the consumer surplus calculated in general – formula and data sources"):
         st.latex(r"CS = B - P - K - v \cdot T \qquad B = B_0 + \sum_k w_k \, \tilde{x}_k")
         st.markdown(f"""
@@ -398,15 +412,17 @@ CS ≥ 0 → the resort is worth the trip compared with staying home. Resorts ar
   w = amount × importance ÷ sum of all importances.
 - **Pistes at your level:** share of the resort's piste km in your colour (beginner blue, intermediate red,
   expert black), scaled with a fixed range per colour.
-- **Snow:** SLF snow station (IMIS) nearest to the resort that is at most 15 km away, at ski-area altitude
-  and has measured for at least 10 winters. Snow depth = median over all past winters on that calendar day
+- **Snow:** SLF snow station (IMIS) nearest to the resort. Where possible it is at most 15 km away, at
+  ski-area altitude and has measured for at least 10 winters; where no station meets all three, the rules
+  are relaxed (Toggenburg and Flumserberg: station at 1,610 m; Arosa Lenzerheide: station measuring only
+  since 2018). Snow depth = median over all past winters on that calendar day
   (best: 200 cm or more); new snow = average new snow over 3 days at that time of year (best: 30 cm or more).
   These are typical values, not a forecast.
 - **Ski area:** Skiresort.info (piste km per colour, lifts, altitudes, snowmaking, test ratings 1–5 stars).
 
 **Costs**
 - **Day pass P:** price for your date from the resorts' online shops (Pricenow, Peaksolution, Deskline and
-  the resorts' own shops), latest scrape on {scraped}; fixed tariffs where scraping does not work.
+  the resorts' own shops), latest scrape on {scraped.day} {scraped:%B %Y}; fixed tariffs where scraping does not work.
 - **Travel cost K:** train = SBB fare from Zürich HB and back (Halbtax half price, GA free);
   car = round-trip km (OpenRouteService) × CHF 0.28/km (TCS variable costs) + day parking
   + car train (Lötschberg, Furka) or shuttle where needed.
