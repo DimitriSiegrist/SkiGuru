@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 
+from src.bulletin import danger_level
 from src.data import (
     load_bulletin,
     load_snow,
@@ -8,11 +9,12 @@ from src.data import (
     load_temperature,
     load_temperature_live,
 )
-from src.map import BASEMAPS, map_legend, station_map
-from src.style import setup_page
+from src.map import station_picker
+from src.style import format_metres, setup_page
 
 setup_page("Snow History")
 
+# --- Data: snow and temperature of all stations, the station list and the avalanche bulletin ---
 snow, live = load_snow()
 stations = load_stations()
 temp = load_temperature()
@@ -20,182 +22,75 @@ bulletin = load_bulletin()
 
 latest = snow["date"].max()
 
-if "station" not in st.session_state:
-    st.session_state.station = None
-if "last_click" not in st.session_state:
-    st.session_state.last_click = None
-
-# --- Avalanche danger levels, EAWS scale ---
-LEVELS = {
-    "low": (1, "Low", "#ccff66", "#111111"),
-    "moderate": (2, "Moderate", "#ffff00", "#111111"),
-    "considerable": (3, "Considerable", "#ff9900", "#111111"),
-    "high": (4, "High", "#ff0000", "#ffffff"),
-    "very_high": (5, "Very high", "#000000", "#ffffff"),
-}
-
-
-def format_metres(value):
-    """2677.0 -> 2'677"""
-    return f"{value:,.0f}".replace(",", "'")
-
-
-def point_in_polygon(lon, lat, ring):
-    """Ray casting test for a single ring of coordinates."""
-    inside = False
-    n = len(ring)
-    j = n - 1
-    for i in range(n):
-        xi, yi = ring[i][0], ring[i][1]
-        xj, yj = ring[j][0], ring[j][1]
-        if (yi > lat) != (yj > lat):
-            crossing = (xj - xi) * (lat - yi) / (yj - yi) + xi
-            if lon < crossing:
-                inside = not inside
-        j = i
-    return inside
-
-
-def find_region(data, lon, lat):
-    """Returns the bulletin feature whose polygon contains the point."""
-    for feature in data.get("features", []):
-        geometry = feature.get("geometry") or {}
-        kind = geometry.get("type")
-        coordinates = geometry.get("coordinates") or []
-
-        if kind == "Polygon":
-            polygons = [coordinates]
-        elif kind == "MultiPolygon":
-            polygons = coordinates
-        else:
-            continue
-
-        for polygon in polygons:
-            if polygon and point_in_polygon(lon, lat, polygon[0]):
-                return feature
-    return None
-
-
-def highest_level(feature):
-    """Highest danger level listed for this region."""
-    found = []
-    for rating in feature.get("properties", {}).get("dangerRatings") or []:
-        value = rating.get("mainValue")
-        if value in LEVELS:
-            found.append(LEVELS[value])
-    if not found:
-        return None
-    return max(found, key=lambda s: s[0])
-
-
+# --- Title, with a note if the live data could not be fetched ---
 st.title("Snow History")
 note = "" if live else " Live update unavailable, showing stored data."
 st.caption(f"New snow and snow depth over the past weeks, to judge avalanche risk.{note}")
 
-# --- Controls above the map ---
-top_left, top_right = st.columns([1, 1], gap="large")
-
-with top_left:
-    basemap = st.radio("Map", list(BASEMAPS), horizontal=True)
-
-with top_right:
-    names = dict(zip(stations["station_code"], stations["name"]))
-    codes = stations.sort_values("name")["station_code"].tolist()
-    current_index = (
-        codes.index(st.session_state.station) + 1
-        if st.session_state.station in codes
-        else 0
-    )
-    searched = st.selectbox(
-        "Find a station",
-        options=[None] + codes,
-        index=current_index,
-        format_func=lambda c: "Type a name ..." if c is None else f"{names[c]} ({c})",
-    )
-    if searched is not None and searched != st.session_state.station:
-        st.session_state.station = searched
-        st.rerun()
-
-selected = st.session_state.station
-
-map_col, info_col = st.columns([2, 1], gap="large")
-
-with map_col:
-    clicked = station_map(stations, selected, basemap)
-    map_legend()
-
-# --- Process a new click on the map ---
-if clicked is not None and clicked != st.session_state.last_click:
-    st.session_state.last_click = clicked
-    st.session_state.station = clicked
-    st.rerun()
+# --- Map style, station search and map. The column on the right shows the chosen station ---
+selected, info_col = station_picker(stations, "history", optional=True)
 
 with info_col:
+    # Without a station there is nothing more to show
     if selected is None:
         st.info("Click a station on the map, or search for one above.")
+        st.stop()
+
+    # The chosen station and all its measurements
+    station = stations[stations["station_code"] == selected].iloc[0]
+    history = snow[snow["station_code"] == selected].sort_values("date")
+    last_week = history[history["date"] > latest - pd.Timedelta(days=7)]
+
+    # The depth shown is the station's last measured one, which can be older than the newest day in the data
+    measured = history.loc[history["HS"].notna(), "date"]
+    depth_day = measured.max() if not measured.empty else latest
+
+    # Some stations publish no new snow figures at all, a sum of 0 cm would be wrong for them
+    if last_week["HN_1D"].isna().all():
+        new_snow = "n/a"
     else:
-        station = stations[stations["station_code"] == selected].iloc[0]
-        history = snow[snow["station_code"] == selected].sort_values("date")
-        last_week = history[history["date"] > latest - pd.Timedelta(days=7)]
-        new_7 = last_week["HN_1D"].sum()
+        new_snow = f"{last_week['HN_1D'].sum():.0f} cm"
 
-        st.subheader(station["name"])
-        st.caption(f"{selected} · {format_metres(station['elevation'])} m a.s.l.")
+    # --- Name, elevation and the two key figures ---
+    st.subheader(station["name"])
+    st.caption(f"{selected} · {format_metres(station['elevation'])} m a.s.l.")
 
-        st.metric(f"Snow depth · {latest:%d %b}", f"{station['HS']:.0f} cm")
-        st.metric("New snow · last 7 days", f"{new_7:.0f} cm")
+    st.metric(f"Snow depth · {depth_day.day} {depth_day:%b}", f"{station['HS']:.0f} cm")
+    st.metric("New snow · last 7 days", new_snow)
 
-        # --- Avalanche bulletin ---
-        st.markdown("###### Avalanche danger")
+    # --- Avalanche bulletin: the danger level of the region the station lies in ---
+    st.markdown("###### Avalanche danger")
 
-        level = None
-        region_name = None
-        if bulletin is not None:
-            try:
-                feature = find_region(
-                    bulletin, float(station["lon"]), float(station["lat"])
-                )
-                if feature is not None:
-                    level = highest_level(feature)
-                    regions = feature.get("properties", {}).get("regions") or []
-                    if regions:
-                        region_name = regions[0].get("name")
-            except Exception:
-                level = None
+    level, region_name = danger_level(bulletin, station["lon"], station["lat"])
 
-        if level is not None:
-            number, label, background, text_colour = level
-            place = f" · {region_name}" if region_name else ""
-            st.markdown(
-                f"<div style='background:{background};color:{text_colour};"
-                "padding:.55rem .8rem;font-size:.95rem;font-weight:600;"
-                f"border:1px solid #0B3D6B'>{number} · {label}</div>"
-                f"<div style='font-size:.68rem;color:#5B7189;margin-top:4px'>"
-                f"Highest level forecast for this region{place}.</div>",
-                unsafe_allow_html=True,
-            )
-        else:
-            st.caption(
-                "No current bulletin for this location. Outside winter the bulletin "
-                "is issued only after heavy snowfall."
-            )
-
-        st.link_button(
-            "Open the avalanche bulletin →",
-            "https://whiterisk.ch/en/conditions/bulletin",
+    if level is not None:
+        number, label, background, text_colour = level
+        place = f" · {region_name}" if region_name else ""
+        st.markdown(
+            f"<div style='background:{background};color:{text_colour};"
+            "padding:.55rem .8rem;font-size:.95rem;font-weight:600;"
+            f"border:1px solid #0B3D6B'>{number} · {label}</div>"
+            f"<div style='font-size:.68rem;color:#5B7189;margin-top:4px'>"
+            f"Highest level forecast for this region{place}.</div>",
+            unsafe_allow_html=True,
         )
-
+    else:
         st.caption(
-            "SkiGuru shows measurements, not a danger assessment. SLF publishes the "
-            "bulletin daily at 17:00 for the following day, valid until 17:00; the "
-            "English version follows by 18:00. In winter it is renewed at 08:00 "
-            "whenever level 3 or above was forecast anywhere in Switzerland."
+            "No current bulletin for this location. Outside winter the bulletin "
+            "is issued only after heavy snowfall."
         )
 
-if selected is None:
-    st.stop()
+    st.link_button(
+        "Open the avalanche bulletin →",
+        "https://whiterisk.ch/en/conditions/bulletin",
+    )
 
-station = stations[stations["station_code"] == selected].iloc[0]
+    st.caption(
+        "SkiGuru shows measurements, not a danger assessment. SLF publishes the "
+        "bulletin daily at 17:00 for the following day, valid until 17:00; the "
+        "English version follows by 18:00. In winter it is renewed at 08:00 "
+        "whenever level 3 or above was forecast anywhere in Switzerland."
+    )
 
 st.divider()
 
@@ -222,7 +117,7 @@ choice = st.radio("Period", list(PERIODS), index=1, horizontal=True)
 days, explanation = PERIODS[choice]
 st.caption(explanation)
 
-history = snow[snow["station_code"] == selected].sort_values("date")
+# The measurements of the chosen period: the whole season runs from 1 October to 30 June
 season = int(history["hyear"].max())
 
 if days is None:
@@ -263,6 +158,7 @@ with st.expander("How is new snow per day calculated?"):
         "(https://www.slf.ch/en/snow/snowpack/snow-cover-modelling/)"
     )
 
+# One bar per day, or a note if SLF publishes no new snow for this station
 bars = series.rename(columns={"date": "Date", "HN_1D": "New snow in cm"})
 bars["New snow in cm"] = bars["New snow in cm"].astype("float64").round(1)
 if bars["New snow in cm"].notna().any():
@@ -297,6 +193,7 @@ if live_temp is not None:
     station_temp = pd.concat([station_temp, live_temp], ignore_index=True)
     station_temp = station_temp.drop_duplicates("date", keep="last")
 
+# The temperatures of the same days as the snow charts above
 temp_series = station_temp[
     (station_temp["date"] >= series["date"].min())
     & (station_temp["date"] <= series["date"].max())
@@ -305,20 +202,10 @@ temp_series = station_temp[
 if temp_series.empty:
     st.caption("No temperature data available for this station.")
 else:
-    long = temp_series.melt(
-        id_vars="date",
-        value_vars=["TA_max", "TA_mean", "TA_min"],
-        var_name="Series",
-        value_name="Temperature in °C",
-    )
-    long["Series"] = long["Series"].map(
-        {"TA_max": "Max", "TA_mean": "Mean", "TA_min": "Min"}
-    )
-    long["Temperature in °C"] = long["Temperature in °C"].astype("float64").round(1)
-    long = long.rename(columns={"date": "Date"})
-
-    # one column per series, so each line gets a fixed colour: max red, mean dark blue, min light blue
-    wide = long.pivot(index="Date", columns="Series", values="Temperature in °C").reset_index()
+    # One column per series, so each line gets a fixed colour: max red, mean dark blue, min light blue
+    wide = temp_series.rename(columns={"date": "Date", "TA_max": "Max", "TA_mean": "Mean", "TA_min": "Min"})
+    wide = wide[["Date", "Max", "Mean", "Min"]].astype({"Max": "float64", "Mean": "float64", "Min": "float64"})
+    wide = wide.round({"Max": 1, "Mean": 1, "Min": 1})
     st.line_chart(
         wide,
         x="Date",

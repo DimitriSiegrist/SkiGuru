@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import streamlit as st
 
 from src.style import setup_page
@@ -55,22 +53,17 @@ HOME_CSS = """
 }
 """
 
-# Key, group, name, number of the page file in the pages folder, description
+# The three tools below the drawing: key, group, name, page file, description
 TOOLS = [
-    ("history", "Touring", "Snow History", 1,
+    ("history", "Touring", "Snow History", "pages/1_Snow_History.py",
      "New snow and snow depth over the past weeks, to judge avalanche risk."),
-    ("future", "Touring", "Snow Future", 2,
+    ("future", "Touring", "Snow Future", "pages/2_Snow_Future.py",
      "How long will the snow already lying last if none falls?"),
-    ("finder", "Skiing", "Resort Finder", 3,
+    ("finder", "Skiing", "Resort Finder", "pages/3_Resort_Finder.py",
      "Set your weights on price, travel time, piste kilometres and mix, and it ranks resorts by exactly those."),
 ]
 
-
-def page_file(number):
-    """Path of the page whose file name starts with this number, for example pages/2_Snow_Future.py."""
-    return f"pages/{next(Path(__file__).parent.glob(f'pages/{number}_*.py')).name}"
-
-
+# --- page settings and the styles of this page ---
 setup_page("SkiGuru")
 st.markdown(f"<style>{HOME_CSS}{DRAWING_CSS}</style>", unsafe_allow_html=True)
 
@@ -90,7 +83,8 @@ with st.container(key="home_sub"):
     with right:
         pick, source = st.columns([4, 1], vertical_alignment="center")
         if choices:
-            shared = st.session_state.get("station")                   # the station chosen in Snow History or Snow Future
+            # Start with the station chosen in one of the tools, otherwise with the one shown here before
+            shared = st.session_state.get("station")
             if shared in choices:
                 st.session_state["home_station"] = shared
             elif st.session_state.get("home_station") not in choices:
@@ -100,7 +94,8 @@ with st.container(key="home_sub"):
             station = pick.selectbox(
                 "Station", list(choices), key="home_pick", format_func=choices.get, label_visibility="collapsed"
             )
-            changed = station != st.session_state["home_station"]      # the station was changed just now
+            # Count the changes of station, the drawing needs that further down
+            changed = station != st.session_state["home_station"]
             if changed:
                 st.session_state["home_turn"] = st.session_state.get("home_turn", 0) + 1
             st.session_state["home_station"] = station
@@ -119,11 +114,11 @@ if winters:
     drawing = winter_lines_svg(winters, name=choices.get(station, station))
     hero.markdown(f"<{tag}>{drawing}</{tag}>", unsafe_allow_html=True)
 
-# --- the three tools ---
+# --- the three tools: one column each with group, name as link and description ---
 with st.container(key="home_tools"):
-    for column, (key, group, name, number, text) in zip(st.columns(3), TOOLS):
+    for column, (key, group, name, page, text) in zip(st.columns(3), TOOLS):
         with column:
             with st.container(key=f"tool_{key}"):
                 st.markdown(f"<p class='tag'>{group}</p>", unsafe_allow_html=True)
-                st.page_link(page_file(number), label=name)
+                st.page_link(page, label=name)
                 st.write(text)

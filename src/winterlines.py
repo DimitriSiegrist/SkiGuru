@@ -12,7 +12,7 @@ import pandas as pd
 import streamlit as st
 
 from src.data import load_snow, load_stations
-from src.style import ASSETS
+from src.style import ASSETS, format_metres
 
 STATION = "WFJ2"       # Weissfluhjoch, the station shown first
 MIN_WINTERS = 20       # stations with fewer finished winters are not offered
@@ -70,17 +70,13 @@ DRAWING_CSS = """
 """
 
 
-def format_metres(value):
-    """2536.0 -> 2'536"""
-    return f"{value:,.0f}".replace(",", "'")
-
-
 def winter_label(hyear):
     """1993 -> 1992/93"""
     return f"{hyear - 1}/{str(hyear)[-2:]}"
 
 
 def _today():
+    """Today's date without the time of day."""
     return pd.Timestamp.today().normalize()
 
 

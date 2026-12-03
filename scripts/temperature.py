@@ -1,20 +1,24 @@
 """Downloads the 30-minute IMIS station files and aggregates them to daily values."""
 
+import sys
 import time
 from pathlib import Path
 
 import pandas as pd
 import requests
 
+# The repo root, so that the shared code in src can be imported
 BASE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE))
+
+from src.daily import COLUMNS, to_daily
+
+# Where the station list is, where the daily values per station are kept and where the result goes
 STATIONS = BASE / "data_clean" / "stations.csv"
 CACHE = BASE / "data_raw" / "temp_daily"
 TMP = BASE / "data_raw" / "_station.csv"
 TARGET = BASE / "data_clean" / "daily_temp.parquet"
 URL = "https://measurement-data.slf.ch/imis/data/by_station/{code}.csv"
-
-VALUES = ["TA_30MIN_MEAN", "TSS_30MIN_MEAN", "RSWR_30MIN_MEAN"]
-COLUMNS = {"measure_date", *VALUES}
 
 CACHE.mkdir(parents=True, exist_ok=True)
 TARGET.parent.mkdir(parents=True, exist_ok=True)
@@ -26,6 +30,7 @@ def download(code):
         if response.status_code == 404:
             return False
         response.raise_for_status()
+        # The files are large, so they are written to disk piece by piece
         with open(TMP, "wb") as file:
             for chunk in response.iter_content(1 << 20):
                 file.write(chunk)
@@ -33,42 +38,12 @@ def download(code):
 
 
 def aggregate(code):
-    """Reads TMP and condenses the half-hourly values to daily values."""
+    """Reads TMP and condenses the half-hourly values to daily values. Days cut off at either end are kept."""
     raw = pd.read_csv(TMP, usecols=lambda s: s in COLUMNS)
-
-    for column in VALUES:
-        if column not in raw.columns:
-            raw[column] = pd.NA
-
-    timestamp = pd.to_datetime(raw["measure_date"], utc=True, format="ISO8601")
-    # Day t covers the 24 hours up to 06:00 UTC on day t, as in the SLF daily data
-    raw["date"] = (
-        (timestamp - pd.Timedelta(hours=6)).dt.tz_localize(None).dt.normalize()
-        + pd.Timedelta(days=1)
-    )
-
-    days = (
-        raw.groupby("date")
-        .agg(
-            TA_mean=("TA_30MIN_MEAN", "mean"),
-            TA_min=("TA_30MIN_MEAN", "min"),
-            TA_max=("TA_30MIN_MEAN", "max"),
-            TSS_mean=("TSS_30MIN_MEAN", "mean"),
-            TSS_max=("TSS_30MIN_MEAN", "max"),
-            RSWR_mean=("RSWR_30MIN_MEAN", "mean"),
-            n=("TA_30MIN_MEAN", "count"),
-        )
-        .reset_index()
-    )
-
-    days.insert(0, "station_code", code)
-    for column in days.columns:
-        if column.startswith(("TA_", "TSS_", "RSWR_")):
-            days[column] = days[column].astype("float32")
-    days["n"] = days["n"].astype("int16")
-    return days
+    return to_daily(raw, code, complete_only=False)
 
 
+# --- The snow stations to fetch ---
 codes = pd.read_csv(STATIONS)
 codes = sorted(codes.loc[codes["type"] == "snow", "station_code"])
 
@@ -76,7 +51,9 @@ print(f"{len(codes)} snow stations\n")
 start = time.time()
 missing = []
 
+# --- One station after the other: download, condense to days, keep the result in the cache ---
 for i, code in enumerate(codes, 1):
+    # A station that is in the cache already is not downloaded again
     cached = CACHE / f"{code}.parquet"
     if cached.exists():
         print(f"[{i:3}/{len(codes)}] {code}  already done")
@@ -96,17 +73,12 @@ for i, code in enumerate(codes, 1):
 
 print(f"\nDownload and aggregation took {(time.time() - start) / 60:.1f} minutes")
 
-# Cache files written before the columns were renamed still call the date "datum"
-combined = pd.concat(
-    [
-        pd.read_parquet(p).rename(columns={"datum": "date"})
-        for p in sorted(CACHE.glob("*.parquet"))
-    ],
-    ignore_index=True,
-)
+# --- All stations in one file ---
+combined = pd.concat([pd.read_parquet(p) for p in sorted(CACHE.glob("*.parquet"))], ignore_index=True)
 combined["station_code"] = combined["station_code"].astype("category")
 combined.to_parquet(TARGET, index=False)
 
+# --- Summary ---
 print(f"\n{len(combined)} rows for {combined['station_code'].nunique()} stations")
 print(f"{combined['date'].min().date()} to {combined['date'].max().date()}")
 print(f"File: {TARGET.stat().st_size / 1e6:.1f} MB")
