@@ -60,7 +60,7 @@ TOOLS = [
     ("future", "Touring", "Snow Future", "pages/2_Snow_Future.py",
      "How long will the snow already lying last if none falls?"),
     ("finder", "Skiing", "Resort Finder", "pages/3_Resort_Finder.py",
-     "Set your weights on price, travel time, piste kilometres and mix, and it ranks resorts by exactly those."),
+     "Which ski resort is worth the trip from Zürich HB on your day?"),
 ]
 
 # --- page settings and the styles of this page ---
