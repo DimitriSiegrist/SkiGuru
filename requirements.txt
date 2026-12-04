@@ -1,7 +1,13 @@
+# App (Streamlit Cloud installs these)
 streamlit==1.66.1
 pandas
+numpy
 pyarrow>=26
 requests
-matplotlib
-scikit-learn
+altair
+pydeck
+
+# Scripts and notebook only (not needed to run the app)
 statsmodels
+matplotlib
+pytest
