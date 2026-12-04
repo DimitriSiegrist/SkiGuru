@@ -4,6 +4,7 @@ import streamlit as st
 from src.bulletin import danger_level
 from src.data import (
     load_bulletin,
+    load_routes,
     load_snow,
     load_stations,
     load_temperature,
@@ -14,10 +15,11 @@ from src.style import format_metres, setup_page
 
 setup_page("Snow History")
 
-# --- Data: snow and temperature of all stations, the station list and the avalanche bulletin ---
+# --- Data: snow and temperature of all stations, the station list, the ski routes and the avalanche bulletin ---
 snow, live = load_snow()
 stations = load_stations()
 temp = load_temperature()
+routes = load_routes()
 bulletin = load_bulletin()
 
 latest = snow["date"].max()
@@ -55,23 +57,43 @@ with info_col:
     st.subheader(station["name"])
     st.caption(f"{selected} · {format_metres(station['elevation'])} m a.s.l.")
 
-    st.metric(f"Snow depth · {depth_day.day} {depth_day:%b}", f"{station['HS']:.0f} cm")
-    st.metric("New snow · last 7 days", new_snow)
+    depth_col, new_col = st.columns(2)
+    depth_col.metric(f"Snow depth · {depth_day.day} {depth_day:%b}", f"{station['HS']:.0f} cm")
+    new_col.metric("New snow · last 7 days", new_snow)
 
-    # --- Avalanche bulletin: the danger level of the region the station lies in ---
+    # --- Where to go: the ski tour destinations closest to the station ---
+    st.markdown("###### Ski routes nearby")
+
+    nearby = routes[routes["station_code"] == selected]
+    if nearby.empty:
+        st.caption("No ski route ends within 5 km of this station.")
+
+    for route in nearby.itertuples():
+        # 150 minutes become "2:30 h"
+        hours, minutes = divmod(route.ascent_minutes, 60)
+        ascent = f"{hours}:{minutes:02d} h, {format_metres(route.ascent_metres)} m"
+        text_col, link_col = st.columns([3, 2], vertical_alignment="center")
+        text_col.markdown(
+            f"<div style='line-height:1.3'><b>{route.destination}</b>&nbsp;· {format_metres(route.elevation)}&nbsp;m</div>"
+            "<div style='font-size:.8rem;color:#5B7189;line-height:1.4;margin:2px 0 .7rem'>"
+            f"{route.difficulty}<br>Ascent {ascent}<br>{route.distance_km:.1f} km from the station</div>",
+            unsafe_allow_html=True,
+        )
+        link_col.link_button("SAC route portal", route.url, width="stretch")
+
+    st.caption("Source: swisstopo, SAC")
+
+    # --- Is it safe: the danger level of the avalanche region the station lies in ---
     st.markdown("###### Avalanche danger")
 
-    level, region_name = danger_level(bulletin, station["lon"], station["lat"])
+    level, _ = danger_level(bulletin, station["lon"], station["lat"])
 
     if level is not None:
         number, label, background, text_colour = level
-        place = f" · {region_name}" if region_name else ""
         st.markdown(
             f"<div style='background:{background};color:{text_colour};"
-            "padding:.55rem .8rem;font-size:.95rem;font-weight:600;"
-            f"border:1px solid #0B3D6B'>{number} · {label}</div>"
-            f"<div style='font-size:.68rem;color:#5B7189;margin-top:4px'>"
-            f"Highest level forecast for this region{place}.</div>",
+            "padding:.55rem .8rem;font-size:.95rem;font-weight:600;margin-bottom:1rem;"
+            f"border:1px solid #0B3D6B'>{number} · {label}</div>",
             unsafe_allow_html=True,
         )
     else:
@@ -86,10 +108,8 @@ with info_col:
     )
 
     st.caption(
-        "SkiGuru shows measurements, not a danger assessment. SLF publishes the "
-        "bulletin daily at 17:00 for the following day, valid until 17:00; the "
-        "English version follows by 18:00. In winter it is renewed at 08:00 "
-        "whenever level 3 or above was forecast anywhere in Switzerland."
+        "SkiGuru shows measurements, not a danger assessment. Please use the SLF bulletin as the "
+        "core of your avalanche assessment and SkiGuru to refine your planning."
     )
 
 st.divider()
@@ -213,4 +233,4 @@ else:
         y_label="Temperature in °C",
         color=["#D64545", "#0B3D6B", "#5FA4D6"],
         height=240,
-    )
+    )   
