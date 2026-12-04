@@ -1,4 +1,4 @@
-"""Loading the data for the app: snow, temperature, stations and avalanche bulletin."""
+"""Loading the data for the app: snow, temperature, stations, ski routes and avalanche bulletin."""
 
 from pathlib import Path
 
@@ -14,6 +14,7 @@ SNOW = BASE / "data_clean" / "daily_snow.parquet"
 TEMPERATURE = BASE / "data_clean" / "daily_temp.parquet"
 TEMPERATURE_RECENT = BASE / "data_clean" / "daily_temp_recent.parquet"
 STATIONS = BASE / "data_clean" / "stations.csv"
+ROUTES = BASE / "data_clean" / "station_routes.csv"
 API = "https://measurement-api.slf.ch/public/api/imis/daily-snow"
 MEASUREMENTS = "https://measurement-api.slf.ch/public/api/imis/station/{code}/measurements"
 BULLETIN = "https://aws.slf.ch/api/bulletin/caaml/en/geojson"
@@ -138,3 +139,9 @@ def load_stations(active_days=7):
     stations = stations.merge(latest, on="station_code", how="left")
     stations["HS"] = stations["HS"].fillna(0).round(0)
     return stations
+
+
+@st.cache_data(show_spinner=False)
+def load_routes():
+    """The ski tour destinations closest to each snow station, as written by scripts/routes.py."""
+    return pd.read_csv(ROUTES, dtype={"station_code": str})
