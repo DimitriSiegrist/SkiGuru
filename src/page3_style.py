@@ -30,7 +30,7 @@ CSS = f"""
 /* selected resort's name sticks at the top while scrolling (wrapper div, see 3_Resort_Finder.py) */
 [data-testid="stLayoutWrapper"]:has(> .st-key-selected_resort),
 [data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-selected_resort) {{
-    position: sticky; top: 3.75rem; z-index: 990;   /* 3.75rem = below Streamlit's 60 px header, which covers top: 0 */
+    position: sticky; top: 0; z-index: 999991;   /* in front of Streamlit's header (z-index 999990): no gap, whether the sidebar is open or not */
 }}
 .st-key-selected_resort {{ background: #ffffff; padding: .8rem 0 .3rem 0; border-bottom: 1px solid {ICE}; }}
 
@@ -42,7 +42,7 @@ CSS = f"""
     font-size: 1.75rem !important; line-height: 1.3 !important; height: auto !important; color: {DEEP} !important; }}
 /* and it stays at the top while scrolling through the resort details (same trick as the ranking) */
 [data-testid="stLayoutWrapper"]:has(> .st-key-resort_search),
-[data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-resort_search) {{ position: sticky; top: 3.75rem; z-index: 990; }}
+[data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-resort_search) {{ position: sticky; top: 0; z-index: 999991; }}
 .st-key-resort_search {{ background: #ffffff; padding: .6rem 0 .6rem 0; border-bottom: 1px solid {ICE}; }}
 
 /* less space above the title */
