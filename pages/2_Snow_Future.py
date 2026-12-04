@@ -99,8 +99,12 @@ with st.expander("How is the forecast calculated?"):
 | $HS_{i,t}$ | Height of the snowpack at station $i$ on day $t$, in cm | SLF, IMIS stations, daily at 06:00 UTC |
 | $F_{i,t}$ | Fresh snow stock in cm, $\sum_{k=0}^{20} 0.7^{k} \cdot HN_{i,t-k}$, where $HN$ is the height of new snow per day | SLF, modelled by SNOWPACK |
 | $T^{+}_{i,t}$ | Mean air temperature of the day in °C, zero below freezing | SLF, IMIS stations, measured every 30 minutes |
-| $R_t$ | Sun index, 0.22 on 21 December to 1 on 21 June: the solar energy possible on that day | Calculated from the date, FAO Paper 56 |
+| $R_t$ | Sun index, 0.22 on 21 December to 1 on 21 June: the solar energy possible on that day | Calculated from the date, Allen et al. (1998) |
 """
+    )
+    st.markdown(
+        r"The melt term $T^{+}_{i,t} \cdot R_t$ follows Hock (1999): each degree above freezing melts more "
+        "snow the higher the sun stands."
     )
 
     # The regression table, filled from data_clean/melt_model.json
@@ -131,7 +135,7 @@ with st.expander("How is the forecast calculated?"):
         "The model assumes that no new snow falls and that every day is equally warm. "
         "Wind, rain, cloud cover and the slope are not taken into account.\n\n"
         "Sources: [SLF measurement data](https://measurement-data.slf.ch), "
-        "[FAO Paper 56](https://www.fao.org/4/X0490e/x0490e07.htm), "
+        "[Allen et al. (1998)](https://www.fao.org/4/X0490e/x0490e07.htm), "
         "[Hock (1999)](https://doi.org/10.3189/S0022143000003087)."
     )
 
