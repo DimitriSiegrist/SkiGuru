@@ -107,11 +107,6 @@ with info_col:
         "https://whiterisk.ch/en/conditions/bulletin",
     )
 
-    st.caption(
-        "SkiGuru shows measurements, not a danger assessment. Please use the SLF bulletin as the "
-        "core of your avalanche assessment and SkiGuru to refine your planning."
-    )
-
 st.divider()
 
 # --- Period: fixed, avalanche-relevant windows ---
