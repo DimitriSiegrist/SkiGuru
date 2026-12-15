@@ -33,5 +33,6 @@ jobs:
             echo "Nothing changed"
           else
             git commit -m "Update snow data"
+            git pull --rebase   # another workflow may have pushed in the meantime
             git push
           fi
