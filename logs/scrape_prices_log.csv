@@ -153,3 +153,28 @@ run_at,resort_id,status,days,error
 2026-12-16 15:22,stoos,ok,110,
 2026-12-16 15:22,hoch_ybrig,ok,110,
 2026-12-16 15:22,grimentz_zinal,fallback,115,ValueError: only 0 days (minimum 30) | non-200 answers: 404 × 151
+2026-12-23 10:39,engelberg_titlis,ok,129,
+2026-12-23 10:39,flims_laax_falera,ok,114,
+2026-12-23 10:39,toggenburg_chaeserrugg,ok,103,
+2026-12-23 10:39,adelboden_lenk,ok,103,
+2026-12-23 10:39,verbier_4_vallees,ok,121,
+2026-12-23 10:39,zermatt_matterhorn_ski_paradise,ok,151,
+2026-12-23 10:39,crans_montana,ok,103,non-200 answers: 422 × 48
+2026-12-23 10:39,aletsch_arena,ok,102,non-200 answers: 422 × 49
+2026-12-23 10:39,belalp,ok,103,non-200 answers: 422 × 48
+2026-12-23 10:39,leukerbad,ok,116,
+2026-12-23 10:39,savognin,ok,97,
+2026-12-23 10:39,arosa_lenzerheide,ok,110,
+2026-12-23 10:39,saas_fee,ok,117,
+2026-12-23 10:39,davos_klosters_parsenn,ok,132,
+2026-12-23 10:39,davos_klosters_jakobshorn,ok,132,
+2026-12-23 10:39,davos_klosters_rinerhorn,ok,132,
+2026-12-23 10:39,davos_klosters_madrisa,ok,132,
+2026-12-23 10:39,jungfrau_kleine_scheidegg_maennlichen,ok,150,
+2026-12-23 10:39,jungfrau_first,ok,150,
+2026-12-23 10:39,jungfrau_schilthorn_muerren,ok,150,
+2026-12-23 10:39,andermatt_sedrun,ok,139,
+2026-12-23 10:39,flumserberg,ok,108,
+2026-12-23 10:39,stoos,ok,110,
+2026-12-23 10:39,hoch_ybrig,ok,110,
+2026-12-23 10:39,grimentz_zinal,fallback,115,ValueError: only 0 days (minimum 30) | non-200 answers: 404 × 151
